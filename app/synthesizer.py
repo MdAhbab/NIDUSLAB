@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
 import json
+from pathlib import Path
 import re
 import time
+import unicodedata
 from typing import Any
 
+from app.config import get_settings
 from app.contracts import (
     AskResponse,
     MathComputation,
@@ -108,7 +112,7 @@ _PRONOUN_PHRASE_REPLACEMENTS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\byours\b", re.IGNORECASE), "the corresponding value"),
     (re.compile(r"\bwe\b", re.IGNORECASE), "the method"),
     (re.compile(r"\byou\b", re.IGNORECASE), "the practitioner"),
-    (re.compile(r"\bus\b", re.IGNORECASE), "the analysis"),
+    (re.compile(r"\bus\b"), "the analysis"),
     (re.compile(r"\bI\b"), "the system"),
 )
 
@@ -160,6 +164,298 @@ def _is_low_relevance_retrieval(retrieved_chunks: list[RetrievedChunk]) -> bool:
     return max_dense < MIN_DENSE_SCORE_THRESHOLD and max_bm25 < MIN_BM25_SCORE_THRESHOLD
 
 
+IN_BOOK_ABBREV_ALLOWLIST = frozenset(
+    {
+        "ml",
+        "ai",
+        "pdf",
+        "usd",
+        "api",
+        "http",
+        "json",
+        "ols",
+        "knn",
+        "k-nn",
+        "nn",
+        "svm",
+        "svms",
+        "pca",
+        "sgd",
+        "relu",
+        "dbscan",
+        "roc",
+        "auc",
+        "mse",
+        "rmse",
+        "mae",
+        "tp",
+        "fp",
+        "tn",
+        "fn",
+        "tpr",
+        "fpr",
+        "tnr",
+        "fnr",
+        "f1",
+        "r2",
+        "l1",
+        "l2",
+        "cv",
+        "em",
+        "gmm",
+        "rbf",
+        "idf",
+        "tf",
+        "eq",
+        "fig",
+        "sec",
+        "sq",
+        "m2",
+        "m3",
+    }
+)
+
+_ROMAN_NUMERALS = frozenset({"II", "III", "IV", "VI"})
+
+_COMMON_SHORT_UPPER = frozenset(
+    {
+        "OR",
+        "IN",
+        "IS",
+        "IT",
+        "ON",
+        "TO",
+        "OF",
+        "AT",
+        "BY",
+        "AS",
+        "AN",
+        "NO",
+        "IF",
+        "DO",
+        "SO",
+        "US",
+        "OK",
+        "VS",
+        "ID",
+    }
+)
+
+_ML_METHOD_HEADWORDS = frozenset(
+    {
+        "optimization",
+        "optimisation",
+        "optimizer",
+        "optimiser",
+        "learning",
+        "network",
+        "networks",
+        "model",
+        "models",
+        "algorithm",
+        "algorithms",
+        "transformer",
+        "transformers",
+        "diffusion",
+        "policy",
+        "gradient",
+        "attention",
+        "mechanism",
+        "embedding",
+        "embeddings",
+        "clustering",
+        "regression",
+        "classification",
+        "regularization",
+        "regularisation",
+        "objective",
+        "loss",
+        "divergence",
+    }
+)
+
+_NON_METHOD_TITLE_STARTERS = frozenset(
+    {
+        "according",
+        "using",
+        "given",
+        "suppose",
+        "consider",
+        "assuming",
+        "compare",
+        "explain",
+        "describe",
+        "summarize",
+        "summarise",
+        "calculate",
+        "compute",
+        "evaluate",
+        "predict",
+        "contrast",
+        "define",
+        "discuss",
+        "outline",
+        "what",
+        "which",
+        "when",
+        "where",
+        "why",
+        "how",
+        "does",
+        "should",
+        "could",
+        "would",
+        "can",
+        "the",
+        "for",
+        "from",
+        "with",
+    }
+)
+
+_DESIGNATOR_STRIP_RE = re.compile(
+    r"\b(?:table|figure|fig\.?|section|sec\.?|chapter|eq\.?|equation|exercise|page|p\.)"
+    r"\s*[A-Za-z]?\d+(?:\.\d+)*\b",
+    re.IGNORECASE,
+)
+
+_ALPHANUM_TECH_RE = re.compile(r"^[A-Za-z]{2,}\d+[A-Za-z0-9]*$")
+_TITLE_PHRASE_RE = re.compile(r"\b[A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})+\b")
+
+
+def _fold_for_grounding(text: str) -> str:
+    """Fold accents, letter case, and British -ise/-isation spellings for lexical checks."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    ascii_text = "".join(ch for ch in decomposed if unicodedata.category(ch) != "Mn")
+    folded = ascii_text.lower()
+    folded = re.sub(r"\b([a-z]{3,})is(e|ed|es|ing|ation|ations)\b", r"\1iz\2", folded)
+    folded = re.sub(r"\bneighbour(s|hood|hoods)?\b", r"neighbor\1", folded)
+    return folded
+
+
+@lru_cache(maxsize=2)
+def _load_folded_corpus_text(chunks_path_str: str) -> str:
+    """Load and cache folded text across all indexed textbook chunks."""
+    path = Path(chunks_path_str)
+    if not path.exists():
+        return ""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    if isinstance(raw, list):
+        texts = [str(item.get("text", "")) for item in raw if isinstance(item, dict)]
+    elif isinstance(raw, dict) and isinstance(raw.get("chunks"), list):
+        texts = [
+            str(item.get("text", ""))
+            for item in raw["chunks"]
+            if isinstance(item, dict)
+        ]
+    else:
+        return ""
+    return _fold_for_grounding("\n".join(texts))
+
+
+def _token_in_text(token_folded: str, haystack_folded: str) -> bool:
+    """Return True when a folded token or its singular stem appears on word boundaries."""
+    if not token_folded or not haystack_folded:
+        return False
+    if re.search(rf"\b{re.escape(token_folded)}\b", haystack_folded):
+        return True
+    if token_folded.endswith("s") and len(token_folded) > 3:
+        singular = token_folded[:-1]
+        if re.search(rf"\b{re.escape(singular)}\b", haystack_folded):
+            return True
+    return False
+
+
+def _token_is_grounded(
+    token_folded: str,
+    retrieved_folded: str,
+    corpus_folded: str,
+) -> bool:
+    """Return True when a distinctive identifier is allowlisted or present in textbook prose."""
+    if token_folded in IN_BOOK_ABBREV_ALLOWLIST:
+        return True
+    if token_folded.endswith("s") and len(token_folded) > 3:
+        if token_folded[:-1] in IN_BOOK_ABBREV_ALLOWLIST:
+            return True
+    if _token_in_text(token_folded, retrieved_folded):
+        return True
+    if corpus_folded and _token_in_text(token_folded, corpus_folded):
+        return True
+    return False
+
+
+def _has_ungrounded_technical_terms(
+    question: str,
+    retrieved_chunks: list[RetrievedChunk],
+) -> bool:
+    """Flag distinctive technical identifiers or named method phrases absent from the textbook."""
+    stripped = _DESIGNATOR_STRIP_RE.sub(" ", question)
+    retrieved_folded = _fold_for_grounding(
+        "\n".join(item.chunk.text for item in retrieved_chunks)
+    )
+    corpus_folded = _load_folded_corpus_text(str(get_settings().chunks_json_path))
+
+    # Inspect hyphenated tokens as a whole first so in-book forms like k-NN and t-SNE pass.
+    for raw_token in re.findall(r"\b[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\b", stripped):
+        whole_folded = _fold_for_grounding(raw_token)
+        if "-" in raw_token and _token_is_grounded(
+            whole_folded, retrieved_folded, corpus_folded
+        ):
+            continue
+
+        parts = raw_token.split("-") if "-" in raw_token else [raw_token]
+        for tok in parts:
+            if not tok:
+                continue
+            tok_folded = _fold_for_grounding(tok)
+
+            # 1) Mixed-case identifiers with internal uppercase (e.g. LoRA, AdamW, RMSprop, PyTorch).
+            if (
+                len(tok) >= 2
+                and any(ch.isupper() for ch in tok[1:])
+                and not tok.isupper()
+            ):
+                if not _token_is_grounded(tok_folded, retrieved_folded, corpus_folded):
+                    return True
+                continue
+
+            # 2) All-uppercase acronyms >= 2 letters excluding Roman numerals and common short words.
+            if (
+                tok.isalpha()
+                and len(tok) >= 2
+                and tok.isupper()
+                and tok not in _ROMAN_NUMERALS
+                and tok not in _COMMON_SHORT_UPPER
+            ):
+                if not _token_is_grounded(tok_folded, retrieved_folded, corpus_folded):
+                    return True
+                continue
+
+            # 3) Alphanumeric parameter or model tokens (e.g. beta1, beta2, gpt4, llama3, fp16).
+            if _ALPHANUM_TECH_RE.match(tok):
+                if not _token_is_grounded(tok_folded, retrieved_folded, corpus_folded):
+                    return True
+
+    # 4) Multi-word Title-Case technical method phrases containing an ML headword.
+    for match in _TITLE_PHRASE_RE.finditer(stripped):
+        words = match.group(0).split()
+        while words and words[0].lower() in _NON_METHOD_TITLE_STARTERS:
+            words.pop(0)
+        if len(words) < 2:
+            continue
+        folded_words = [_fold_for_grounding(w) for w in words]
+        if not any(w in _ML_METHOD_HEADWORDS for w in folded_words):
+            continue
+        for fw in folded_words:
+            if not _token_is_grounded(fw, retrieved_folded, corpus_folded):
+                return True
+
+    return False
+
+
 def _is_out_of_scope_question(
     question: str,
     retrieved_chunks: list[RetrievedChunk],
@@ -169,7 +465,7 @@ def _is_out_of_scope_question(
     for pattern in _OUT_OF_SCOPE_PATTERNS:
         if pattern.search(question) and not pattern.search(combined_chunks):
             return True
-    return False
+    return _has_ungrounded_technical_terms(question, retrieved_chunks)
 
 
 def _looks_like_refusal(answer: str) -> bool:
@@ -279,7 +575,23 @@ _LOCAL_PLAIN_SYSTEM_PROMPT = (
     "Write 2 to 3 concise sentences in third-person objective prose using only facts in the excerpts. "
     "Never use first-person pronouns (I, we, our), second-person pronouns (you, your), or em-dashes. "
     "If a VERIFIED block is supplied, follow its exact facts, numbers, and outcome without changes. "
+    "Preserve short table cell labels and values verbatim when reporting table comparisons. "
+    "If a question proposes an action or premise that contradicts the excerpts (such as misusing a "
+    "dataset split, misstating how a model boundary behaves, or misattributing a property), never "
+    "output UNANSWERABLE; begin with 'No.' and explain the exact rule or mechanism from the excerpts. "
     "If the excerpts do not contain the answer, output exactly: UNANSWERABLE. "
+    "End with a final line in the format CITED: 1 (listing comma-separated 1-based excerpt numbers used)."
+)
+
+_LOCAL_CONTRADICTION_RETRY_PROMPT = (
+    "Check whether the provided excerpts of Machine Learning Essentials support or contradict "
+    "the premise in the question. "
+    "If the excerpts state a rule, restriction, or mechanism that contradicts the question's premise "
+    "(such as using a set only once, keeping it untouched, or depending only on specific points), "
+    "never echo the question as 'Yes'; begin directly with 'No.' and explain the exact rule from "
+    "the excerpts in 2 to 3 concise third-person objective sentences without personal pronouns or em-dashes. "
+    "If the excerpts support the question, answer directly from the excerpts. "
+    "Output UNANSWERABLE only if the excerpts contain zero relevant information. "
     "End with a final line in the format CITED: 1 (listing comma-separated 1-based excerpt numbers used)."
 )
 
@@ -417,11 +729,15 @@ def _parse_synthesis_payload(raw_text: str) -> tuple[bool, str, list[int]]:
         )
         return answerable, answer, indices
 
-    # Plain-text fallback parsing UNANSWERABLE and optional trailing CITED: 1, 2 line.
+    # Plain-text fallback parsing UNANSWERABLE and optional trailing CITED: 1, 2 line or clause.
     if re.match(r"^\s*UNANSWERABLE\b", cleaned, re.IGNORECASE):
         return False, "", []
     cited_indices: list[int] = []
-    cited_match = re.search(r"(?:^|\n)\s*CITED\s*:\s*([^\n]+)\s*$", cleaned, re.IGNORECASE)
+    cited_match = re.search(
+        r"(?:^|\n|\s+)CITED\s*:\s*([0-9,\s]+)\.?\s*$",
+        cleaned,
+        re.IGNORECASE,
+    )
     if cited_match:
         cited_indices = [int(tok) for tok in re.findall(r"\d+", cited_match.group(1))]
         cleaned = cleaned[: cited_match.start()].strip()
@@ -624,8 +940,37 @@ class GroundedSynthesizer:
 
         if is_local:
             system_prompt = _LOCAL_PLAIN_SYSTEM_PROMPT
-            max_tokens = 140
-            prompt_chunks = list(retrieved_chunks[:2])
+            max_tokens = 160
+            explicit_labels = {
+                f"{'figure' if kind.rstrip('.') == 'fig' else kind} {code}"
+                for kind, code in re.findall(
+                    r"\b(table|figure|fig\.?)\s+([a-z]\.\d+(?:\.\d+)*|\d+(?:\.\d+)+)\b",
+                    question.lower(),
+                )
+            }
+            matched_labeled = [
+                item
+                for item in retrieved_chunks
+                if item.chunk.label and item.chunk.label.lower() in explicit_labels
+            ]
+            if matched_labeled:
+                prompt_chunks = list(matched_labeled)
+                primary_section = matched_labeled[0].chunk.section
+                for item in retrieved_chunks:
+                    if item in prompt_chunks:
+                        continue
+                    if item.chunk.section == primary_section and len(prompt_chunks) < 2:
+                        prompt_chunks.append(item)
+            elif math_result.is_calculation and math_result.source_page is not None:
+                math_matched = [
+                    item
+                    for item in retrieved_chunks
+                    if item.chunk.page == math_result.source_page
+                    and item.chunk.section == math_result.source_section
+                ]
+                prompt_chunks = list(math_matched[:2]) if math_matched else list(retrieved_chunks[:2])
+            else:
+                prompt_chunks = list(retrieved_chunks[:3])
             for target_src in (
                 (math_result.source_page, math_result.source_section)
                 if math_result.is_calculation and math_result.source_page is not None
@@ -640,7 +985,7 @@ class GroundedSynthesizer:
                     item.chunk.page == target_src[0] and item.chunk.section == target_src[1]
                     for item in prompt_chunks
                 ):
-                    for extra in retrieved_chunks[2:]:
+                    for extra in retrieved_chunks:
                         if (
                             extra.chunk.page == target_src[0]
                             and extra.chunk.section == target_src[1]
@@ -661,8 +1006,35 @@ class GroundedSynthesizer:
             max_tokens=max_tokens,
             temperature=0.0,
         )
+        total_llm_ms = generation.latency_ms
+        total_prompt_tokens = generation.prompt_tokens
+        total_completion_tokens = generation.completion_tokens
+        total_cost_usd = generation.estimated_cost_usd
 
         answerable, raw_answer, cited_indices = _parse_synthesis_payload(generation.text)
+
+        if (
+            is_local
+            and not math_result.is_calculation
+            and structured_evidence is None
+            and (not answerable or not raw_answer.strip() or _looks_like_refusal(raw_answer))
+            and _has_populated_scores(retrieved_chunks)
+            and max(item.dense_score for item in retrieved_chunks) >= 0.68
+            and max(item.bm25_score for item in retrieved_chunks) >= 15.0
+        ):
+            retry_generation = self._llm_client.generate(
+                system_prompt=_LOCAL_CONTRADICTION_RETRY_PROMPT,
+                user_prompt=user_prompt,
+                max_tokens=max_tokens,
+                temperature=0.0,
+            )
+            total_llm_ms += retry_generation.latency_ms
+            total_prompt_tokens += retry_generation.prompt_tokens
+            total_completion_tokens += retry_generation.completion_tokens
+            total_cost_usd += retry_generation.estimated_cost_usd
+            answerable, raw_answer, cited_indices = _parse_synthesis_payload(
+                retry_generation.text
+            )
 
         if math_result.is_calculation:
             if (
@@ -691,7 +1063,7 @@ class GroundedSynthesizer:
             final_answer = _enforce_objective_third_person(structured_evidence.verified_answer)
             sources = _collect_sources(
                 prompt_chunks,
-                cited_indices,
+                [],
                 math_result,
                 structured_evidence=structured_evidence,
                 question=question,
@@ -717,10 +1089,10 @@ class GroundedSynthesizer:
             model=generation.model,
             latency_ms=round(retrieval_ms + elapsed_ms, 2),
             retrieval_ms=round(retrieval_ms, 2),
-            llm_ms=round(generation.latency_ms, 2),
-            prompt_tokens=generation.prompt_tokens,
-            completion_tokens=generation.completion_tokens,
-            estimated_cost_usd=generation.estimated_cost_usd,
+            llm_ms=round(total_llm_ms, 2),
+            prompt_tokens=total_prompt_tokens,
+            completion_tokens=total_completion_tokens,
+            estimated_cost_usd=total_cost_usd,
             used_math_engine=math_result.is_calculation,
         )
         return SynthesisResult(

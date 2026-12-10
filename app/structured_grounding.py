@@ -70,15 +70,16 @@ class StructuredEvidence:
 
 
 def _tokenize_content(text: str) -> set[str]:
-    """Tokenize text into normalized lowercase words excluding common stopwords."""
+    """Tokenize text into canonical lowercase stems excluding common stopwords."""
     cleaned = re.sub(r"[^a-z0-9\.\-]+", " ", text.lower())
     tokens: set[str] = set()
     for tok in cleaned.split():
         tok = tok.strip(".-")
         if len(tok) >= 2 and tok not in _STOPWORDS:
-            tokens.add(tok)
-            if tok.endswith("s") and len(tok) > 3:
+            if len(tok) > 3 and tok.endswith("s") and not tok.endswith(("ss", "us", "is")):
                 tokens.add(tok[:-1])
+            else:
+                tokens.add(tok)
     return tokens
 
 
@@ -205,9 +206,18 @@ def evaluate_decision_tree_query(
     if not figures_map:
         return None
 
+    q_low = question.lower()
+    explicit_fig_codes = re.findall(
+        r"\b(?:figure|fig\.?)\s+([a-z]\.\d+(?:\.\d+)*|\d+(?:\.\d+)+)\b",
+        q_low,
+    )
+    explicit_fig_labels = {f"figure {code}" for code in explicit_fig_codes}
+
     for item in retrieved_chunks:
         chunk = item.chunk
         if chunk.type != "figure" or chunk.label not in figures_map:
+            continue
+        if explicit_fig_labels and chunk.label.lower() not in explicit_fig_labels:
             continue
         fig = figures_map[chunk.label]
         structured = fig.structured_elements or {}
@@ -306,13 +316,67 @@ def _entity_aliases(entity: str) -> tuple[str, ...]:
 
 
 def _is_yes_no_question(question: str) -> bool:
-    """Return True when the question opens with an auxiliary yes/no verb."""
-    return bool(re.match(r"^\s*(?:does|do|is|are|can|will|should)\b", question, re.IGNORECASE))
+    """Return True when the question opens with an auxiliary yes/no or presupposition verb."""
+    return bool(
+        re.match(
+            r"^\s*(?:does|do|is|are|can|will|should|why\s+(?:does|do|is|are|can))\b",
+            question,
+            re.IGNORECASE,
+        )
+    )
+
+
+_TABLE_NUM_TOKEN_RE = re.compile(r"^[a-z]?\d+(?:\.\d+)+$")
+
+
+def _has_col_value_proximity(
+    q_lower: str,
+    col: str,
+    cell_val: str,
+    all_columns: list[str],
+) -> bool:
+    """Return True when a column keyword appears near a matching cell value in the question."""
+    col_tokens = _tokenize_content(col)
+    other_tokens: set[str] = set()
+    for other_col in all_columns:
+        if other_col != col:
+            other_tokens.update(_tokenize_content(other_col))
+    distinguishing = col_tokens - other_tokens
+    col_words = sorted(distinguishing or col_tokens, key=len, reverse=True)
+    val_words = sorted(_tokenize_content(cell_val), key=len, reverse=True)
+    for cw in col_words:
+        for vw in val_words:
+            # Match cw ... vw within up to 5 words without crossing another column's distinguishing word.
+            other_dist = [w for w in other_tokens - col_tokens if len(w) >= 3]
+            for m in re.finditer(rf"\b{re.escape(cw)}\w*", q_lower):
+                window = q_lower[m.end() : m.end() + 45]
+                # Stop at punctuation or another column's distinguishing keyword unless preceded by "both".
+                split_match = re.search(r"[,;]", window)
+                if split_match:
+                    window = window[: split_match.start()]
+                has_both = bool(re.search(r"\bboth\b", q_lower[max(0, m.start() - 15) : m.start()]))
+                if not has_both and other_dist:
+                    other_hit = re.search(
+                        r"\b(?:" + "|".join(re.escape(ow) for ow in other_dist) + r")\w*\b",
+                        window,
+                    )
+                    if other_hit:
+                        window = window[: other_hit.start()]
+                if re.search(rf"\b{re.escape(vw)}\w*\b", window):
+                    return True
+            # Match vw directly modifying cw before it (e.g. "high validation error"), never across conjunctions.
+            if re.search(
+                rf"\b{re.escape(vw)}\w*(?:\s+(?!and\b|or\b|but\b|while\b|whereas\b)\w+){{0,2}}\s+{re.escape(cw)}\w*\b",
+                q_lower,
+            ):
+                return True
+    return False
 
 
 def _project_property_comparison_table(
     question: str,
     table: TableRecord,
+    explicit_table_named: bool = False,
 ) -> StructuredEvidence | None:
     """Project comparative Property-row tables such as Table 3.5.1 or Table 7.2.1."""
     if not table.columns or not table.rows:
@@ -326,26 +390,56 @@ def _project_property_comparison_table(
     if not q_tokens:
         return None
 
+    value_cols = table.columns[1:]
+    col_header_tokens: set[str] = set()
+    for col in value_cols:
+        col_header_tokens.update(_tokenize_content(col))
+    q_non_header_tokens = {
+        tok
+        for tok in (q_tokens - col_header_tokens)
+        if not _TABLE_NUM_TOKEN_RE.match(tok)
+    }
+
     scored_rows: list[tuple[float, dict[str, str]]] = []
     for row in table.rows:
         prop_val = str(row.get(first_col, "")).strip()
         prop_tokens = _tokenize_content(prop_val)
         if not prop_tokens:
             continue
-        overlap = len(q_tokens & prop_tokens)
-        score = overlap / max(1, len(prop_tokens))
-        if overlap >= 2 or (overlap == 1 and len(prop_tokens) == 1):
-            scored_rows.append((score + 0.1 * overlap, row))
+        prop_overlap = len(q_tokens & prop_tokens)
+        if prop_overlap < 1:
+            continue
+
+        row_value_tokens: set[str] = set()
+        for col in value_cols:
+            row_value_tokens.update(_tokenize_content(str(row.get(col, ""))))
+        cell_overlap = len(q_non_header_tokens & row_value_tokens)
+
+        admitted = prop_overlap >= 2 or (
+            prop_overlap == 1
+            and (
+                len(prop_tokens) <= 2
+                or cell_overlap >= 1
+                or explicit_table_named
+            )
+        )
+        if admitted:
+            score = (
+                2.0 * (prop_overlap / max(1, len(prop_tokens)))
+                + 0.5 * (cell_overlap / max(1, len(row_value_tokens)))
+                + 0.15 * prop_overlap
+                + 0.1 * cell_overlap
+            )
+            scored_rows.append((score, row))
 
     if not scored_rows:
         return None
     scored_rows.sort(key=lambda pair: pair[0], reverse=True)
-    best_row = scored_rows[0][1]
+    best_score, best_row = scored_rows[0]
     prop_name = str(best_row.get(first_col, "")).strip()
-    value_cols = table.columns[1:]
     col_pairs = [(col, str(best_row.get(col, "")).strip()) for col in value_cols]
 
-    # Identify if a specific method column is queried in a yes/no question.
+    # Identify if a specific method column is queried in a yes/no or presupposition question.
     queried_cols = [
         (col, val)
         for col, val in col_pairs
@@ -395,13 +489,26 @@ def _project_property_comparison_table(
                 ),
             )
 
-    # General property-row comparison projection.
-    top_rows = [row for _, row in scored_rows[:2]]
+    # General property-row comparison projection preserving exact cell clauses.
+    top_rows = [
+        row
+        for score, row in scored_rows[:2]
+        if score >= 0.70 * best_score
+    ]
     lines = []
+    req_groups_general: list[tuple[str, ...]] = []
+    seen_clauses: set[str] = set()
     for row in top_rows:
         p = row.get(first_col, "")
         details = "; ".join(f"{col} = {row.get(col, '')}" for col in value_cols)
         lines.append(f"{p}: {details}")
+        for col in value_cols:
+            raw_cell = str(row.get(col, "")).strip()
+            for clause in re.split(r"[,;]", raw_cell):
+                cleaned_clause = clause.strip().lower()
+                if len(cleaned_clause) >= 2 and cleaned_clause not in seen_clauses:
+                    seen_clauses.add(cleaned_clause)
+                    req_groups_general.append((cleaned_clause,))
     verified_answer = enforce_writing_style(
         f"According to {table.label} (Section {table.section}, page {table.page}), "
         + " ".join(f"{line}." for line in lines)
@@ -409,12 +516,13 @@ def _project_property_comparison_table(
     prompt_block = (
         f"VERIFIED TABLE LOOKUP ({table.label}, Section {table.section}, page {table.page}):\n"
         + "\n".join(f"- {line}" for line in lines)
+        + f"\n- Direct Summary: {verified_answer}"
     )
     return StructuredEvidence(
         kind="table",
         prompt_block=prompt_block,
         verified_answer=verified_answer,
-        required_any_groups=(),
+        required_any_groups=tuple(req_groups_general),
         forbidden_terms=(),
         source_item=SourceItem(
             section=table.section,
@@ -428,6 +536,7 @@ def _project_property_comparison_table(
 def _project_entity_table(
     question: str,
     table: TableRecord,
+    explicit_table_named: bool = False,
 ) -> StructuredEvidence | None:
     """Project entity-row tables (such as Table A.1.1, Table 5.5.1, Table 6.1.1, Table 8.2.1)."""
     if not table.columns or not table.rows:
@@ -441,140 +550,204 @@ def _project_entity_table(
     if not q_tokens:
         return None
 
+    first_col_vals = [
+        str(r.get(first_col, "")).strip().lower()
+        for r in table.rows
+        if str(r.get(first_col, "")).strip()
+    ]
+    first_col_is_unique_key = (
+        len(first_col_vals) == len(table.rows)
+        and len(set(first_col_vals)) == len(table.rows)
+    )
+
     # Pattern 1: Query names multiple specific row entities (e.g., "sigmoid, tanh, and ReLU").
-    matched_entities: list[dict[str, str]] = []
-    for row in table.rows:
-        key_val = str(row.get(first_col, "")).strip()
-        key_low = key_val.lower()
-        key_tokens = _tokenize_content(key_val)
-        if key_low and (
-            re.search(rf"\b{re.escape(key_low)}\b", q_lower)
-            or (len(key_tokens) == 1 and next(iter(key_tokens)) in q_tokens)
-        ):
-            matched_entities.append(row)
-
-    if len(matched_entities) >= 2:
-        # Project columns matching question tokens, or all non-key columns.
-        target_cols = [
-            col for col in table.columns[1:] if len(q_tokens & _tokenize_content(col)) >= 1
-        ] or table.columns[1:]
-        row_lines = []
-        req_groups: list[tuple[str, ...]] = []
-        for row in matched_entities:
-            key_val = str(row.get(first_col, "")).strip()
-            vals = ", ".join(f"{col}: {row.get(col, '')}" for col in target_cols)
-            row_lines.append(f"{key_val} ({vals})")
-            req_groups.append(_entity_aliases(key_val))
-            for col in target_cols:
-                cell = str(row.get(col, "")).strip()
-                if cell:
-                    req_groups.append((cell.lower(),))
-        verified_answer = enforce_writing_style(
-            f"According to {table.label} (Section {table.section}, page {table.page}), "
-            + "; ".join(row_lines)
-            + "."
-        )
-        prompt_block = (
-            f"VERIFIED TABLE LOOKUP ({table.label}, Section {table.section}, page {table.page}):\n"
-            + "\n".join(f"- {line}" for line in row_lines)
-        )
-        return StructuredEvidence(
-            kind="table",
-            prompt_block=prompt_block,
-            verified_answer=verified_answer,
-            required_any_groups=tuple(req_groups),
-            forbidden_terms=(),
-            source_item=SourceItem(
-                section=table.section,
-                page=table.page,
-                type="table",
-                label=table.label,
-            ),
-        )
-
-    # Pattern 2: Column-value filter query (for example, "Scales to big data" == "slow",
-    # "training error is low and validation error is high", or "typical use" contains "text" & "embeddings").
-    filter_matches: list[dict[str, str]] = []
-    matched_col_desc = ""
-
-    # Check exact single-column header + cell-value match first (e.g. Table A.1.1 slow to scale).
-    best_col_filter: tuple[int, str, str, list[dict[str, str]]] | None = None
-    for col in table.columns[1:]:
-        col_tokens = _tokenize_content(col)
-        col_overlap = len(q_tokens & col_tokens)
-        if col_overlap == 0:
-            continue
-        distinct_vals = {str(r.get(col, "")).strip() for r in table.rows if str(r.get(col, "")).strip()}
-        for val in distinct_vals:
-            val_low = val.lower()
-            val_tokens = _tokenize_content(val)
-            if not val_tokens or val_low in {"yes", "no"}:
-                continue
-            val_overlap = len(q_tokens & val_tokens)
-            if val_overlap >= 1:
-                matching = [r for r in table.rows if str(r.get(col, "")).strip().lower() == val_low]
-                if 0 < len(matching) < len(table.rows):
-                    score = col_overlap * 2 + val_overlap * 3
-                    if best_col_filter is None or score > best_col_filter[0]:
-                        best_col_filter = (score, col, val, matching)
-
-    if best_col_filter is not None:
-        _, col_name, cell_val, filter_matches = best_col_filter
-        matched_col_desc = f"{col_name} = {cell_val}"
-    else:
-        # Check multi-column cell condition filter (for example, Table 5.5.1 or Table 6.1.1).
-        row_scores: list[tuple[int, dict[str, str]]] = []
+    if first_col_is_unique_key:
+        matched_entities: list[dict[str, str]] = []
         for row in table.rows:
-            score = 0
-            for col in table.columns:
-                cell_tokens = _tokenize_content(str(row.get(col, "")))
-                col_tokens = _tokenize_content(col)
-                overlap = len(q_tokens & cell_tokens)
-                if overlap >= 1:
-                    if col_tokens & q_tokens:
-                        score += overlap * 2
-                    else:
-                        score += overlap
-            if score >= 2:
-                row_scores.append((score, row))
-        if row_scores:
-            max_score = max(s for s, _ in row_scores)
-            top_matches = [r for s, r in row_scores if s == max_score]
-            if 0 < len(top_matches) <= 3 and len(top_matches) < len(table.rows):
-                filter_matches = top_matches
+            key_val = str(row.get(first_col, "")).strip()
+            key_low = key_val.lower()
+            key_tokens = _tokenize_content(key_val)
+            if key_low and (
+                re.search(rf"\b{re.escape(key_low)}\b", q_lower)
+                or (len(key_tokens) == 1 and next(iter(key_tokens)) in q_tokens)
+            ):
+                matched_entities.append(row)
 
-    if filter_matches:
-        matched_names = [str(r.get(first_col, "")).strip() for r in filter_matches]
-        non_matched_names = [
-            str(r.get(first_col, "")).strip().lower()
-            for r in table.rows
-            if str(r.get(first_col, "")).strip() not in matched_names
-        ]
-        if matched_col_desc:
-            names_joined = " and ".join(matched_names) if len(matched_names) == 2 else ", ".join(matched_names)
+        if len(matched_entities) >= 2:
+            # Project columns matching question tokens, or all non-key columns.
+            target_cols = [
+                col for col in table.columns[1:] if len(q_tokens & _tokenize_content(col)) >= 1
+            ] or table.columns[1:]
+            row_lines = []
+            req_groups: list[tuple[str, ...]] = []
+            for row in matched_entities:
+                key_val = str(row.get(first_col, "")).strip()
+                vals = ", ".join(f"{col}: {row.get(col, '')}" for col in target_cols)
+                row_lines.append(f"{key_val} ({vals})")
+                req_groups.append(_entity_aliases(key_val))
+                for col in target_cols:
+                    cell = str(row.get(col, "")).strip()
+                    if cell:
+                        req_groups.append((cell.lower(),))
             verified_answer = enforce_writing_style(
                 f"According to {table.label} (Section {table.section}, page {table.page}), "
-                f"the entries with {matched_col_desc} are {names_joined}."
-            )
-            req_groups = tuple(_entity_aliases(name) for name in matched_names)
-            forbidden = tuple(non_matched_names)
-        else:
-            row_summaries = [
-                "; ".join(f"{col}: {row.get(col, '')}" for col in table.columns)
-                for row in filter_matches
-            ]
-            verified_answer = enforce_writing_style(
-                f"According to {table.label} (Section {table.section}, page {table.page}), "
-                + " | ".join(row_summaries)
+                + "; ".join(row_lines)
                 + "."
             )
-            req_groups = tuple(
-                _entity_aliases(str(r.get(table.columns[min(2, len(table.columns) - 1)], "")))
-                if first_col.lower().startswith("training")
-                else _entity_aliases(str(r.get(first_col, "")))
-                for r in filter_matches
+            prompt_block = (
+                f"VERIFIED TABLE LOOKUP ({table.label}, Section {table.section}, page {table.page}):\n"
+                + "\n".join(f"- {line}" for line in row_lines)
             )
-            forbidden = ()
+            return StructuredEvidence(
+                kind="table",
+                prompt_block=prompt_block,
+                verified_answer=verified_answer,
+                required_any_groups=tuple(req_groups),
+                forbidden_terms=(),
+                source_item=SourceItem(
+                    section=table.section,
+                    page=table.page,
+                    type="table",
+                    label=table.label,
+                ),
+            )
+
+    # Pattern 2: Relational multi-column condition filter across all columns including column 0.
+    filter_matches: list[dict[str, str]] = []
+    matched_row_cols: list[tuple[dict[str, str], list[str]]] = []
+
+    interrogative_target_cols: set[str] = set()
+    for col in table.columns:
+        for ct in _tokenize_content(col):
+            if re.search(
+                rf"\b(?:what|which)\s+(?:[a-z]+\s+){{0,2}}{re.escape(ct)}\w*\b",
+                q_lower,
+            ):
+                interrogative_target_cols.add(col)
+                break
+
+    def _score_condition_rows(allow_boolean: bool) -> list[tuple[tuple[int, int], dict[str, str], list[str]]]:
+        candidates: list[tuple[tuple[int, int], dict[str, str], list[str]]] = []
+        skip_targets = len(table.columns) - len(interrogative_target_cols) >= 1
+        for row in table.rows:
+            matched_cols: list[str] = []
+            total_score = 0
+            for col in table.columns:
+                if skip_targets and col in interrogative_target_cols:
+                    continue
+                col_tokens = _tokenize_content(col)
+                col_overlap = len(q_tokens & col_tokens)
+                if col_overlap == 0:
+                    continue
+                cell_raw = str(row.get(col, "")).strip()
+                cell_low = cell_raw.lower()
+                cell_tokens = _tokenize_content(cell_raw)
+                if not cell_tokens:
+                    continue
+                if not allow_boolean and cell_low in {"yes", "no"}:
+                    continue
+                val_overlap = len(q_tokens & cell_tokens)
+                if val_overlap >= 1:
+                    col_score = col_overlap * 2 + val_overlap * 3
+                    if _has_col_value_proximity(q_lower, col, cell_raw, table.columns):
+                        col_score += 2
+                    matched_cols.append(col)
+                    total_score += col_score
+            if matched_cols:
+                candidates.append(((len(matched_cols), total_score), row, matched_cols))
+        return candidates
+
+    cond_candidates = _score_condition_rows(allow_boolean=False)
+    if not cond_candidates:
+        cond_candidates = _score_condition_rows(allow_boolean=True)
+
+    if cond_candidates:
+        best_key = max(item[0] for item in cond_candidates)
+        top_cond = [item for item in cond_candidates if item[0] == best_key]
+        if best_key[0] >= 1 and 0 < len(top_cond) < len(table.rows):
+            filter_matches = [item[1] for item in top_cond]
+            matched_row_cols = [(item[1], item[2]) for item in top_cond]
+
+    if filter_matches:
+        filter_col_set = {col for _, cols in matched_row_cols for col in cols}
+        filter_cols = [col for col in table.columns if col in filter_col_set]
+
+        target_cols = [
+            col
+            for col in table.columns
+            if col not in filter_col_set and (q_tokens & _tokenize_content(col))
+        ]
+        if not target_cols:
+            if first_col not in filter_col_set and first_col_is_unique_key:
+                target_cols = [first_col]
+            else:
+                target_cols = [col for col in table.columns if col not in filter_col_set] or [first_col]
+
+        cond_parts: list[str] = []
+        for col in filter_cols:
+            distinct_vals = list(
+                dict.fromkeys(str(r.get(col, "")).strip() for r in filter_matches if str(r.get(col, "")).strip())
+            )
+            if distinct_vals:
+                cond_parts.append(f"{col} = {' or '.join(distinct_vals)}")
+        cond_desc = " and ".join(cond_parts)
+
+        if target_cols == [first_col] and len(filter_cols) == 1 and first_col_is_unique_key:
+            matched_names = [str(r.get(first_col, "")).strip() for r in filter_matches]
+            names_joined = (
+                " and ".join(matched_names)
+                if len(matched_names) == 2
+                else ", ".join(matched_names)
+            )
+            verified_answer = enforce_writing_style(
+                f"According to {table.label} (Section {table.section}, page {table.page}), "
+                f"the entries with {cond_desc} are {names_joined}."
+            )
+            req_groups = tuple(_entity_aliases(name) for name in matched_names)
+            matched_names_low = {name.lower() for name in matched_names}
+            forbidden = tuple(
+                str(r.get(first_col, "")).strip().lower()
+                for r in table.rows
+                if str(r.get(first_col, "")).strip().lower() not in matched_names_low
+                and not any(
+                    str(r.get(first_col, "")).strip().lower() in req_val
+                    for req_val in matched_names_low
+                )
+            )
+        else:
+            row_target_summaries: list[str] = []
+            req_groups_list: list[tuple[str, ...]] = []
+            matched_target_vals_low: set[str] = set()
+            for row in filter_matches:
+                parts = []
+                for col in target_cols:
+                    cell_val = str(row.get(col, "")).strip()
+                    if cell_val:
+                        parts.append(f"{col} is {cell_val}")
+                        req_groups_list.append(_entity_aliases(cell_val))
+                        matched_target_vals_low.add(cell_val.lower())
+                if parts:
+                    row_target_summaries.append("; ".join(parts))
+            target_summary = " | ".join(row_target_summaries)
+            verified_answer = enforce_writing_style(
+                f"According to {table.label} (Section {table.section}, page {table.page}), "
+                f"when {cond_desc}, {target_summary}."
+            )
+            req_groups = tuple(req_groups_list)
+            non_matching_vals: list[str] = []
+            for row in table.rows:
+                if row in filter_matches:
+                    continue
+                for col in target_cols:
+                    other_val = str(row.get(col, "")).strip().lower()
+                    if (
+                        other_val
+                        and other_val not in matched_target_vals_low
+                        and not any(other_val in req_val for req_val in matched_target_vals_low)
+                        and other_val not in non_matching_vals
+                    ):
+                        non_matching_vals.append(other_val)
+            forbidden = tuple(non_matching_vals)
 
         prompt_block = (
             f"VERIFIED TABLE FILTER ({table.label}, Section {table.section}, page {table.page}):\n"
@@ -598,6 +771,70 @@ def _project_entity_table(
             ),
         )
 
+    # Fallback multi-column cell-token score branch (for example, Table 6.1.1 "text and embeddings").
+    all_header_tokens: set[str] = set()
+    for col in table.columns:
+        all_header_tokens.update(_tokenize_content(col))
+    q_cell_tokens = q_tokens - all_header_tokens
+    row_scores: list[tuple[int, dict[str, str]]] = []
+    for row in table.rows:
+        score = 0
+        for col in table.columns:
+            cell_tokens = _tokenize_content(str(row.get(col, "")))
+            col_tokens = _tokenize_content(col)
+            overlap = len((q_cell_tokens or q_tokens) & cell_tokens)
+            if overlap >= 1:
+                if col_tokens & q_tokens:
+                    score += overlap * 2
+                else:
+                    score += overlap
+        if score >= 2 or (explicit_table_named and score >= 1):
+            row_scores.append((score, row))
+
+    if row_scores:
+        max_score = max(s for s, _ in row_scores)
+        top_matches = [r for s, r in row_scores if s == max_score]
+        if (
+            (max_score >= 2 and 0 < len(top_matches) <= 3 and len(top_matches) < len(table.rows))
+            or (explicit_table_named and max_score == 1 and len(top_matches) == 1)
+        ):
+            row_summaries = [
+                "; ".join(f"{col}: {row.get(col, '')}" for col in table.columns)
+                for row in top_matches
+            ]
+            verified_answer = enforce_writing_style(
+                f"According to {table.label} (Section {table.section}, page {table.page}), "
+                + " | ".join(row_summaries)
+                + "."
+            )
+            req_groups = tuple(
+                _entity_aliases(str(r.get(table.columns[min(2, len(table.columns) - 1)], "")))
+                if not first_col_is_unique_key
+                else _entity_aliases(str(r.get(first_col, "")))
+                for r in top_matches
+            )
+            prompt_block = (
+                f"VERIFIED TABLE FILTER ({table.label}, Section {table.section}, page {table.page}):\n"
+                + "\n".join(
+                    "- " + "; ".join(f"{col} = {row.get(col, '')}" for col in table.columns)
+                    for row in top_matches
+                )
+                + f"\n- Direct Summary: {verified_answer}"
+            )
+            return StructuredEvidence(
+                kind="table",
+                prompt_block=prompt_block,
+                verified_answer=verified_answer,
+                required_any_groups=req_groups,
+                forbidden_terms=(),
+                source_item=SourceItem(
+                    section=table.section,
+                    page=table.page,
+                    type="table",
+                    label=table.label,
+                ),
+            )
+
     return None
 
 
@@ -609,28 +846,162 @@ def extract_structured_table_evidence(
     if not retrieved_chunks:
         return None
     q_low = question.lower()
+    explicit_table_codes = re.findall(
+        r"\btable\s+([a-z]\.\d+(?:\.\d+)*|\d+(?:\.\d+)+)\b",
+        q_low,
+    )
+    explicit_table_labels = {f"table {code}" for code in explicit_table_codes}
+
     # Never let a secondary table override an explicit Figure question or top-ranked Figure hit.
-    if "table" not in q_low and (
-        re.search(r"\bfigure\s+[1-9a]\.\d+\.\d+\b", q_low)
+    if not explicit_table_labels and "table" not in q_low and (
+        re.search(r"\b(?:figure|fig\.?)\s+[a-z0-9]\.\d+(?:\.\d+)*\b", q_low)
         or retrieved_chunks[0].chunk.type == "figure"
     ):
         return None
+
     settings = get_settings()
     tables_map = _load_tables_by_label(str(settings.tables_json_path))
     if not tables_map:
         return None
 
-    for item in retrieved_chunks[:2]:
+    if explicit_table_labels:
+        candidate_items = [
+            item
+            for item in retrieved_chunks
+            if item.chunk.type == "table" and item.chunk.label.lower() in explicit_table_labels
+        ]
+    elif (
+        "table" not in q_low
+        and retrieved_chunks[0].chunk.type == "text"
+        and re.match(r"^\s*(?:why|explain)\b", q_low)
+    ):
+        candidate_items = list(retrieved_chunks[:1])
+    else:
+        candidate_items = list(retrieved_chunks[:2])
+
+    explicit_named = bool(explicit_table_labels)
+    for item in candidate_items:
         chunk = item.chunk
         if chunk.type != "table" or chunk.label not in tables_map:
             continue
         table = tables_map[chunk.label]
-        evidence = _project_property_comparison_table(question, table)
+        evidence = _project_property_comparison_table(
+            question,
+            table,
+            explicit_table_named=explicit_named,
+        )
         if evidence is not None:
             return evidence
-        evidence = _project_entity_table(question, table)
+        evidence = _project_entity_table(
+            question,
+            table,
+            explicit_table_named=explicit_named,
+        )
         if evidence is not None:
             return evidence
+    return None
+
+
+def evaluate_curve_metric_figure_query(
+    question: str,
+    retrieved_chunks: list[RetrievedChunk],
+) -> StructuredEvidence | None:
+    """Compare numeric curve metrics stored in a retrieved FigureRecord's structured_elements."""
+    settings = get_settings()
+    figures_map = _load_figures_by_label(str(settings.figure_descriptions_path))
+    if not figures_map:
+        return None
+
+    q_low = question.lower()
+    explicit_fig_codes = re.findall(
+        r"\b(?:figure|fig\.?)\s+([a-z]\.\d+(?:\.\d+)*|\d+(?:\.\d+)+)\b",
+        q_low,
+    )
+    explicit_fig_labels = {f"figure {code}" for code in explicit_fig_codes}
+
+    has_metric_intent = any(
+        tok in q_low
+        for tok in ("higher", "highest", "lower", "lowest", "compare", "both", "exact", "value", "values", "peak")
+    )
+    if not has_metric_intent:
+        return None
+
+    for item in retrieved_chunks[:2]:
+        chunk = item.chunk
+        if chunk.type != "figure" or chunk.label not in figures_map:
+            continue
+        if explicit_fig_labels and chunk.label.lower() not in explicit_fig_labels:
+            continue
+        fig = figures_map[chunk.label]
+        structured = fig.structured_elements or {}
+        curves = structured.get("curves")
+        if not isinstance(curves, list) or len(curves) < 2:
+            continue
+
+        # Discover numeric metric keys shared across curves (for example, 'auc' or 'peak_value').
+        metric_key: str | None = None
+        for candidate_key in ("auc", "peak_value"):
+            key_term = candidate_key.replace("_value", "")
+            if key_term not in q_low:
+                continue
+            if all(isinstance(c, dict) and isinstance(c.get(candidate_key), (int, float)) for c in curves):
+                metric_key = candidate_key
+                break
+        if metric_key is None:
+            continue
+
+        named_curves: list[tuple[str, float]] = []
+        for entry in curves:
+            label = str(entry.get("label") or "").strip()
+            val = float(entry[metric_key])
+            if not label:
+                continue
+            if "random" in label.lower() and "random" not in q_low:
+                continue
+            named_curves.append((label, val))
+
+        if len(named_curves) < 2:
+            continue
+
+        named_curves.sort(key=lambda pair: pair[1], reverse=True)
+        best_label, best_val = named_curves[0]
+        metric_display = metric_key.upper() if metric_key == "auc" else metric_key.replace("_", " ")
+
+        def _fmt_metric(v: float) -> str:
+            return f"{v:.2f}" if metric_key == "auc" else f"{v:g}"
+
+        val_summaries = "; ".join(f"{lbl} ({_fmt_metric(val)})" for lbl, val in named_curves)
+        verified_answer = enforce_writing_style(
+            f"In {fig.label} (Section {fig.section}, page {fig.page}), "
+            f"{best_label} achieves the highest {metric_display} at {_fmt_metric(best_val)}. "
+            f"The plotted curve values are {val_summaries}."
+        )
+        prompt_block = (
+            f"VERIFIED FIGURE METRIC LOOKUP ({fig.label}, Section {fig.section}, page {fig.page}):\n"
+            + "\n".join(f"- {lbl}: {metric_display} = {_fmt_metric(val)}" for lbl, val in named_curves)
+            + f"\n- Highest {metric_display}: {best_label} ({_fmt_metric(best_val)})"
+            + f"\n- Direct Summary: {verified_answer}"
+        )
+        req_groups: list[tuple[str, ...]] = []
+        for lbl, val in named_curves:
+            req_groups.append((_fmt_metric(val),))
+            # Extract base classifier/curve name before parenthetical annotations.
+            base_name = re.sub(r"\s*\(.*?\)", "", lbl).strip()
+            if base_name:
+                req_groups.append(_entity_aliases(base_name))
+        return StructuredEvidence(
+            kind="figure",
+            prompt_block=prompt_block,
+            verified_answer=verified_answer,
+            required_any_groups=tuple(req_groups),
+            forbidden_terms=(),
+            source_item=SourceItem(
+                section=fig.section,
+                page=fig.page,
+                type="figure",
+                label=fig.label,
+            ),
+        )
     return None
 
 
@@ -638,10 +1009,13 @@ def extract_structured_evidence(
     question: str,
     retrieved_chunks: list[RetrievedChunk],
 ) -> StructuredEvidence | None:
-    """Run decision-tree traversal and relational table projection over retrieved chunks."""
+    """Run decision-tree traversal, curve metric lookup, and table projection over retrieved chunks."""
     tree_ev = evaluate_decision_tree_query(question, retrieved_chunks)
     if tree_ev is not None:
         return tree_ev
+    fig_ev = evaluate_curve_metric_figure_query(question, retrieved_chunks)
+    if fig_ev is not None:
+        return fig_ev
     return extract_structured_table_evidence(question, retrieved_chunks)
 
 

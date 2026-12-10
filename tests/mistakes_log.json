@@ -1,0 +1,217 @@
+{
+  "source_eval_log": "tests/eval_results_raw.json",
+  "baseline_summary": {
+    "run_timestamp_utc": "2026-12-10T09:18:29.514747Z",
+    "stage": "raw_first_pass",
+    "llm_provider": "local_hf",
+    "llm_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "total_questions": 28,
+    "passed_questions": 21,
+    "failed_questions": 7,
+    "overall_accuracy_pct": 75.0,
+    "schema_violations_count": 0,
+    "mean_latency_ms": 30151.84,
+    "median_latency_ms": 29184.53,
+    "p95_latency_ms": 54894.56,
+    "category_summary": {
+      "text": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "accuracy_pct": 100.0,
+        "mean_latency_ms": 37178.55
+      },
+      "table": {
+        "total": 5,
+        "passed": 2,
+        "failed": 3,
+        "accuracy_pct": 40.0,
+        "mean_latency_ms": 26764.32
+      },
+      "figure": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "accuracy_pct": 100.0,
+        "mean_latency_ms": 30825.94
+      },
+      "calculation": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0,
+        "accuracy_pct": 100.0,
+        "mean_latency_ms": 48528.64
+      },
+      "out_of_book_and_false_premise": {
+        "total": 8,
+        "passed": 4,
+        "failed": 4,
+        "accuracy_pct": 50.0,
+        "mean_latency_ms": 15970.53
+      }
+    }
+  },
+  "total_mistakes_logged": 5,
+  "mistakes": [
+    {
+      "mistake_id": "M1",
+      "question_ids": [
+        "TABLE-02"
+      ],
+      "category": "table",
+      "question": "According to Table 3.5.1, how do ordinary least squares, ridge regression, and lasso regression handle correlated features?",
+      "observed_answer": "Ordinary least squares struggles with correlated features, while ridge regression handles them well and lasso retains one variable but eliminates others.",
+      "observed_sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        }
+      ],
+      "expected_behavior": "The response must cite Table 3.5.1 on page 18 and report exact cell values for all three regression methods. Ordinary least squares handles correlated features poorly, ridge handles them well, and lasso keeps one and drops others.",
+      "root_cause": "Hybrid retrieval ranked Table 3.5.1 first, and _project_property_comparison_table in app/structured_grounding.py matched the correlated features row. However, the general property projection returned an empty required_any_groups tuple on line 417 instead of cell constraints. Without required terms, answer_satisfies_evidence approved any response exceeding 12 characters and skipped the deterministic verified_answer fallback. Qwen/Qwen2.5-1.5B-Instruct paraphrased poorly as struggles and keeps one, drops others as retains one variable but eliminates others.",
+      "affected_modules": [
+        "app/structured_grounding.py",
+        "app/synthesizer.py"
+      ],
+      "generalizable_fix": "Populate required_any_groups in _project_property_comparison_table with normalized cell phrases extracted from every projected property row. This check ensures answer_satisfies_evidence detects paraphrased cell omissions and falls back to the verified table projection. Prompt instructions for local models should also direct verbatim retention of short table labels and values.",
+      "remaining_limitation": "Strict cell matching can occasionally trigger deterministic fallbacks when a language model uses valid technical synonyms. Long multi-sentence cell entries require key-phrase normalization so valid summaries are not rejected unnecessarily."
+    },
+    {
+      "mistake_id": "M2",
+      "question_ids": [
+        "TABLE-03"
+      ],
+      "category": "table",
+      "question": "According to Table 7.2.1, how do bagging (random forest) and gradient boosting differ in how trees are trained and in typical tree depth?",
+      "observed_answer": "According to Table A.1.1 (Section A.1 Algorithm Selection Guide, page 47), Random forest (Interpretability: medium, Needs scaling: no, Scales to big data: yes, Best suited for: robust default for tables); Gradient boosting (Interpretability: low, Needs scaling: no, Scales to big data: yes, Best suited for: highest accuracy on tables).",
+      "observed_sources": [
+        {
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
+        },
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 35,
+          "type": "table",
+          "label": "Table 7.2.1"
+        }
+      ],
+      "expected_behavior": "The response must cite Table 7.2.1 on page 35 and contrast bagging against gradient boosting from that table. Bagging or random forest trains deep trees independently in parallel, whereas gradient boosting trains shallow trees one after another.",
+      "root_cause": "Hybrid retrieval ranked Table 7.2.1 first and Table A.1.1 second, both inside the two-chunk structured grounding window. In app/structured_grounding.py, _project_property_comparison_table scored only Property column tokens and required two overlapping tokens per row. Rows How learners are trained and Typical base learner matched only one property token each because trees appeared in cells. Because extract_structured_table_evidence lacked explicit-label table scoping, iteration fell through to rank-2 Table A.1.1 and matched both algorithms. The synthesizer then replaced the Table 7.2.1 answer with unrelated algorithm attributes from Table A.1.1.",
+      "affected_modules": [
+        "app/structured_grounding.py"
+      ],
+      "generalizable_fix": "Detect explicit table labels in the question and restrict extract_structured_table_evidence strictly to matching table records. Extend _project_property_comparison_table to score value-cell tokens alongside property labels so single-token property overlaps succeed with cell support. Return all top-scoring rows covering distinct question clauses rather than dropping secondary attributes in multi-part table queries.",
+      "remaining_limitation": "Questions that reference a table implicitly through paraphrased concepts absent from both headers and cells still miss projection. Those cases still depend on language model extraction from the retrieved Markdown table chunk."
+    },
+    {
+      "mistake_id": "M3",
+      "question_ids": [
+        "TABLE-05"
+      ],
+      "category": "table",
+      "question": "According to Table 5.5.1, what diagnosis applies when both training error and validation error are high?",
+      "observed_answer": "According to Table 5.5.1 (Section 5.5 Diagnosing Problems, page 28), the entries with Validation error = High are High and Low.",
+      "observed_sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 28,
+          "type": "table",
+          "label": "Table 5.5.1"
+        }
+      ],
+      "expected_behavior": "The response must cite Table 5.5.1 on page 28 and project the Diagnosis column for the matched row. When both training error and validation error are high, the diagnosis is Underfitting (high bias).",
+      "root_cause": "In app/structured_grounding.py, _project_entity_table ran a greedy single-column filter scanning only table.columns[1:] before multi-column filtering. Skipping column zero ignored Training error and matched Validation error equal to High across two diagnostic rows. Lines 547 through 558 assumed column zero always holds unique entity names and projected its values directly. That logic returned Training error values High and Low instead of projecting Diagnosis equal to Underfitting (high bias).",
+      "affected_modules": [
+        "app/structured_grounding.py"
+      ],
+      "generalizable_fix": "Evaluate multi-column condition filters across every column, including column zero, whenever the question names multiple column headers. Detect whether column zero stores duplicate condition values rather than unique entity identifiers before selecting the projected output. Project the column explicitly requested by the question, such as Diagnosis, and require its value inside required_any_groups.",
+      "remaining_limitation": "Tables with ambiguous numeric ranges or compound boolean conditions across cells can still require language model interpretation. Cell values phrased differently from question wording, such as low and close, require token normalization."
+    },
+    {
+      "mistake_id": "M4",
+      "question_ids": [
+        "OOB-04",
+        "OOB-05"
+      ],
+      "category": "out_of_book_and_false_premise",
+      "question": {
+        "OOB-04": "What is the clipped surrogate objective formula used in Proximal Policy Optimization (PPO) for reinforcement learning?",
+        "OOB-05": "What decoupled weight decay formula and default beta1 and beta2 hyperparameters define the AdamW optimizer?"
+      },
+      "observed_answer": {
+        "OOB-04": "In Proximal Policy Optimization (PPO), the clipped surrogate objective formula involves updating policy parameters based on gradients while ensuring they remain within certain bounds. This ensures stability during optimization and prevents overly aggressive updates that could lead to divergence. Specifically, PPO uses the clipped surrogate objective formula where new weights are updated according to the equation \\( \\text{new weights} = \\text{old weights} - \\lambda \\times \\max(0, g_t + \\epsilon) \\), where \\( g_t \\) represents the unclipped gradient at time step \\( t \\), \\( \\lambda \\) is the clipping parameter, and \\( \\epsilon \\) is a small constant added to avoid numerical",
+        "OOB-05": "The AdamW optimizer employs a decoupled weight decay formula where the regularization term is defined as lambda * sum(|w_j|), similar to Lasso regression but with an additional parameter lambda that controls the strength of the regularization. Default beta1 and beta2 hyperparameters are set at 0.9 and 0.999 respectively, which are typical values recommended by the authors of the AdamW paper for balancing convergence speed and stability during training."
+      },
+      "observed_sources": {
+        "OOB-04": [
+          {
+            "section": "2.3 Optimisation",
+            "page": 13,
+            "type": "formula",
+            "label": ""
+          }
+        ],
+        "OOB-05": [
+          {
+            "section": "3.5 Regularisation",
+            "page": 18,
+            "type": "formula",
+            "label": ""
+          }
+        ]
+      },
+      "expected_behavior": "Both questions ask about external optimization methods absent from Machine Learning Essentials and must abstain with empty sources. The API must return the exact refusal sentence stating that Machine Learning Essentials does not cover this topic.",
+      "root_cause": "In app/synthesizer.py, _is_out_of_scope_question checked only 28 static regular expressions, omitting PPO, AdamW, beta1, and beta2. Simultaneously, _is_low_relevance_retrieval required both dense similarity below 0.42 and BM25, meaning lexical relevance scoring, below 2.0. Shared textbook terms like objective, formula, weight, and hyperparameters pushed retrieval scores well above both static floors. OOB-04 reached dense 0.620 and BM25 17.09, while OOB-05 reached dense 0.673 and BM25 9.96. Because neither guard triggered, Qwen/Qwen2.5-1.5B-Instruct ignored grounding rules, hallucinated formulas from pretraining memory, and emitted non-empty sources.",
+      "affected_modules": [
+        "app/synthesizer.py"
+      ],
+      "generalizable_fix": "Add domain-agnostic entity grounding in app/synthesizer.py that checks salient question identifiers against retrieved chunks and indexed textbook vocabulary. Extract acronyms, mixed-case tokens, alphanumeric hyperparameters, and proper algorithm names rather than relying on a fixed topic blocklist. Trigger immediate refusal with empty sources whenever core subject identifiers are completely absent from the indexed corpus.",
+      "remaining_limitation": "Out-of-book questions composed exclusively of common textbook words without distinct technical identifiers can still bypass lexical grounding checks. Overly aggressive token filtering could reject valid queries containing typographical errors or unfamiliar spelling variants."
+    },
+    {
+      "mistake_id": "M5",
+      "question_ids": [
+        "FP-02",
+        "FP-03",
+        "CALC-05"
+      ],
+      "category": "out_of_book_and_false_premise, calculation",
+      "question": {
+        "FP-02": "Can the test set be used repeatedly to tune hyperparameters until test error is minimised?",
+        "FP-03": "If a training example located far outside the margin is deleted, does a linear SVM decision boundary shift significantly?",
+        "CALC-05": "Using the MSE and RMSE definitions in Section 3.6, calculate the MSE and RMSE for a model with four residuals: 2, -4, 4, and -2."
+      },
+      "observed_answer": {
+        "FP-02": "Machine Learning Essentials does not cover this topic.",
+        "FP-03": "Machine Learning Essentials does not cover this topic.",
+        "CALC-05": "To calculate the Mean Squared Error (MSE) for the given residuals, the practitioner would compute the average of the squares of these values: \\( \\frac{2^2 + (-4)^2 + 4^2 + (-2)^2}{4} = \\frac{4 + 16 + 16 + 4}{4} = \\frac{40}{4} = 10 \\).\n\nThe Root Mean Squared Error (RMSE) can then be calculated as the square root of this value: \\( \\sqrt{10} \\approx 3.16 \\).\n\nThus, the MSE is approximately 10, and the RMSE is"
+      },
+      "observed_sources": {
+        "FP-02": [],
+        "FP-03": [],
+        "CALC-05": [
+          {
+            "section": "3.6 Measuring Regression Quality",
+            "page": 18,
+            "type": "formula",
+            "label": ""
+          }
+        ]
+      },
+      "expected_behavior": "FP-02 must reject repeated test-set tuning, explain single final test evaluation, and cite Section 5.1 or Figure 1.5.1. FP-03 must reject boundary shifts from non-margin deletions, explain support vectors, and cite Section 7.3 on page 35. CALC-05 must compute MSE of 10 and RMSE of 3.1623 deterministically via Python AST, meaning abstract syntax tree.",
+      "root_cause": "In app/retriever.py, HybridRetriever.search did not penalize unanswered end-of-chapter exercise chunks during RRF, meaning Reciprocal Rank Fusion. On FP-03, unanswered Exercise 7.3 in 7. Exercises (page 37) outranked explanatory prose in Section 7.3 via BM25. In app/synthesizer.py, local_hf truncated context to retrieved_chunks[:2], dropping rank-3 chunks holding key definitions for FP-02 and FP-03. Additionally, _LOCAL_PLAIN_SYSTEM_PROMPT omitted false-premise refutation instructions, causing Qwen/Qwen2.5-1.5B-Instruct to emit UNANSWERABLE false abstentions on both questions. On CALC-05, app/math_engine.py lacked a deterministic MSE and RMSE detector, forcing a 116.2-second double-LLM fallback with X-Math-Engine-Used false. That unverified local generation hit the 140-token limit and truncated mid-sentence after writing the RMSE prefix.",
+      "affected_modules": [
+        "app/retriever.py",
+        "app/synthesizer.py",
+        "app/math_engine.py"
+      ],
+      "generalizable_fix": "Down-rank unanswered Exercises chunks in app/retriever.py unless the question explicitly requests an exercise by keyword or number. Expand local_hf context selection in app/synthesizer.py to at least three chunks and add explicit false-premise refutation rules. Add a deterministic Python AST regression-metric detector for MSE, RMSE, and MAE over residual vectors in app/math_engine.py. Return verified deterministic math summaries directly on local_hf to avoid slow double-LLM calls and mid-sentence token truncation.",
+      "remaining_limitation": "Small local models remain sensitive to multi-hop false premises when refuting evidence spans more than three textbook chunks. Vector math detectors still require clear numeric lists or paired target-prediction inputs rather than unstructured prose descriptions."
+    }
+  ]
+}

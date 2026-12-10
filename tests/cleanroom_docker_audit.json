@@ -1,0 +1,595 @@
+{
+  "audit_metadata": {
+    "timestamp_utc": "2026-12-10T09:00:15.491956+00:00",
+    "python_version": "3.13.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cleanroom_port": 8015,
+    "copied_artifacts": [
+      "app",
+      "data",
+      "scripts",
+      "Machine_Learning_Essentials.pdf",
+      ".env.example",
+      "requirements.txt",
+      "Dockerfile",
+      "docker-compose.yml",
+      ".dockerignore"
+    ],
+    "excluded_from_copy": [
+      "__pycache__",
+      "*.pyc",
+      "*.pyo",
+      ".git",
+      ".env",
+      "tests",
+      ".pytest_cache"
+    ]
+  },
+  "container_runtime_probe": {
+    "docker_binary": null,
+    "podman_binary": null,
+    "docker_available": false,
+    "podman_available": false,
+    "status": "NO_CONTAINER_RUNTIME",
+    "limitation_note": "Neither docker nor podman is installed on this Windows host. Live docker build and docker run commands could not execute. Isolated clean-room subprocess execution and static Docker, Compose, and dependency audits verified reproducibility instead."
+  },
+  "cleanroom_execution": {
+    "env_verification": {
+      "materialized_from": ".env.example",
+      "gemini_api_key_empty": true,
+      "groq_api_key_empty": true,
+      "llm_provider": "auto",
+      "pdf_path": "Machine_Learning_Essentials.pdf",
+      "subprocess_api_keys_cleared": [
+        "GEMINI_API_KEY",
+        "GROQ_API_KEY",
+        "GOOGLE_API_KEY"
+      ],
+      "vision_api_key_present": false
+    },
+    "isolated_project_root_verified": true,
+    "startup_seconds": 21.71,
+    "health_check": {
+      "http_status": 200,
+      "latency_ms": 1868.04,
+      "payload": {
+        "status": "ok",
+        "pdf_exists": true,
+        "pdf_readable": true,
+        "pdf_pages": 48,
+        "index_ready": true,
+        "chunks_indexed": 228,
+        "tables_indexed": 15,
+        "figures_indexed": 18,
+        "llm_provider": "local_hf",
+        "llm_model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "uptime_seconds": 0.4,
+        "total_queries": 0,
+        "avg_latency_ms": 0.0,
+        "total_estimated_cost_usd": 0.0
+      },
+      "assertions": {
+        "http_200": true,
+        "status_ok": true,
+        "pdf_readable_true": true,
+        "pdf_pages_48": true,
+        "chunks_indexed_228": true,
+        "tables_indexed_15": true,
+        "figures_indexed_18": true,
+        "index_ready_true": true
+      },
+      "passed": true
+    },
+    "post_smoke_health_payload": {
+      "status": "ok",
+      "pdf_exists": true,
+      "pdf_readable": true,
+      "pdf_pages": 48,
+      "index_ready": true,
+      "chunks_indexed": 228,
+      "tables_indexed": 15,
+      "figures_indexed": 18,
+      "llm_provider": "local_hf",
+      "llm_model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "uptime_seconds": 82.86,
+      "total_queries": 4,
+      "avg_latency_ms": 20341.11,
+      "total_estimated_cost_usd": 0.0
+    },
+    "dockerfile_healthcheck_probe": {
+      "dockerfile_original_cmd": "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)\"",
+      "executed_cleanroom_cmd": "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8015/health', timeout=3)\"",
+      "exit_code": 0,
+      "latency_ms": 174.9,
+      "passed": true
+    },
+    "figure_catalog_zero_vlm_verification": {
+      "figure_descriptions_source": "data/figure_descriptions.json",
+      "figures_loaded": 18,
+      "visual_api_probe_status": 200,
+      "visual_api_probe_label": "Figure 7.1.1",
+      "visual_api_probe_has_description": true,
+      "vision_api_invoked": false
+    },
+    "smoke_tests": [
+      {
+        "id": "smoke_table_a11",
+        "category": "table",
+        "question": "Which algorithms are slow to scale to big data?",
+        "http_status": 200,
+        "client_latency_ms": 24599.8,
+        "headers": {
+          "X-Latency-Ms": "24579.72",
+          "X-Retrieval-Latency-Ms": "326.21",
+          "X-LLM-Latency-Ms": "24247.67",
+          "X-LLM-Provider": "local_hf",
+          "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "X-Prompt-Tokens": "809",
+          "X-Completion-Tokens": "36",
+          "X-Estimated-Cost-USD": "0.000000",
+          "X-Math-Engine-Used": "false"
+        },
+        "response": {
+          "answer": "According to Table A.1.1 (Section A.1 Algorithm Selection Guide, page 47), the entries with Scales to big data = slow are k-nearest neighbours and Kernel SVM.",
+          "sources": [
+            {
+              "section": "A.1 Algorithm Selection Guide",
+              "page": 47,
+              "type": "table",
+              "label": "Table A.1.1"
+            }
+          ]
+        },
+        "checks": {
+          "http_200": true,
+          "exact_response_keys": true,
+          "non_empty_answer": true,
+          "no_em_dash": true,
+          "mentions_knn": true,
+          "mentions_kernel_svm": true,
+          "cites_table_a11_page_47": true
+        },
+        "passed": true
+      },
+      {
+        "id": "smoke_figure_711",
+        "category": "figure",
+        "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+        "http_status": 200,
+        "client_latency_ms": 12335.82,
+        "headers": {
+          "X-Latency-Ms": "12332.70",
+          "X-Retrieval-Latency-Ms": "31.27",
+          "X-LLM-Latency-Ms": "12298.27",
+          "X-LLM-Provider": "local_hf",
+          "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "X-Prompt-Tokens": "1113",
+          "X-Completion-Tokens": "6",
+          "X-Estimated-Cost-USD": "0.000000",
+          "X-Math-Engine-Used": "false"
+        },
+        "response": {
+          "answer": "No, reject. In Figure 7.1.1 (Section 7.1 Decision Trees, page 33), node 'Income above 40k?' evaluates to yes (income is above 40k); then node 'Debt ratio above 0.45?' evaluates to yes because debt ratio 0.5 satisfies 0.5 > 0.45 (True), reaching the Reject leaf.",
+          "sources": [
+            {
+              "section": "7.1 Decision Trees",
+              "page": 33,
+              "type": "figure",
+              "label": "Figure 7.1.1"
+            }
+          ]
+        },
+        "checks": {
+          "http_200": true,
+          "exact_response_keys": true,
+          "non_empty_answer": true,
+          "no_em_dash": true,
+          "rejects_loan": true,
+          "cites_figure_711_page_33": true
+        },
+        "passed": true
+      },
+      {
+        "id": "smoke_house_price_p16",
+        "category": "calculation",
+        "question": "House-price model: 70 m^2, 5 years old. Price?",
+        "http_status": 200,
+        "client_latency_ms": 44430.44,
+        "headers": {
+          "X-Latency-Ms": "44427.37",
+          "X-Retrieval-Latency-Ms": "25.51",
+          "X-LLM-Latency-Ms": "44399.06",
+          "X-LLM-Provider": "local_hf",
+          "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "X-Prompt-Tokens": "751",
+          "X-Completion-Tokens": "101",
+          "X-Estimated-Cost-USD": "0.000000",
+          "X-Math-Engine-Used": "true"
+        },
+        "response": {
+          "answer": "The House-Price Fitted Linear Model in Section 3.2 Fitting by Least Squares, page 16 yields $179,500 (179.5 thousand dollars). Model formula (thousands of dollars): predicted_price = 40 + 2.1 * area - 1.5 * age. Substitute area = 70 and age = 5: 40 + 2.1 * 70 - 1.5 * 5 = 40 + 147 - 7.5 = 179.5 thousand dollars. Convert thousands of dollars to dollars: 179.5 * 1000 = $179,500.",
+          "sources": [
+            {
+              "section": "3.2 Fitting by Least Squares",
+              "page": 16,
+              "type": "text",
+              "label": ""
+            }
+          ]
+        },
+        "checks": {
+          "http_200": true,
+          "exact_response_keys": true,
+          "non_empty_answer": true,
+          "no_em_dash": true,
+          "contains_179500": true,
+          "used_math_engine": true,
+          "cites_page_16": true
+        },
+        "passed": true
+      },
+      {
+        "id": "smoke_out_of_book_k8s",
+        "category": "out_of_book",
+        "question": "How does Kubernetes schedule pods across cluster nodes?",
+        "http_status": 200,
+        "client_latency_ms": 27.24,
+        "headers": {
+          "X-Latency-Ms": "24.65",
+          "X-Retrieval-Latency-Ms": "24.53",
+          "X-LLM-Latency-Ms": "0.56",
+          "X-LLM-Provider": "local_hf",
+          "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+          "X-Prompt-Tokens": "0",
+          "X-Completion-Tokens": "0",
+          "X-Estimated-Cost-USD": "0.000000",
+          "X-Math-Engine-Used": "false"
+        },
+        "response": {
+          "answer": "Machine Learning Essentials does not cover this topic.",
+          "sources": []
+        },
+        "checks": {
+          "http_200": true,
+          "exact_response_keys": true,
+          "non_empty_answer": true,
+          "no_em_dash": true,
+          "empty_sources": true,
+          "refusal_phrasing": true
+        },
+        "passed": true
+      }
+    ],
+    "all_smoke_tests_passed": true,
+    "cleanup_verified": {
+      "uvicorn_terminated": true,
+      "temp_dir_removed": true
+    },
+    "server_log_excerpt_lines": 20
+  },
+  "static_audits": {
+    "dockerignore_audit": {
+      "file_exists": true,
+      "required_patterns_present": {
+        ".git": true,
+        ".gitignore": true,
+        ".env": true,
+        ".env.*": true,
+        "!.env.example": true,
+        "__pycache__": true,
+        "*.py[cod]": true,
+        ".pytest_cache": true,
+        ".ruff_cache": true,
+        ".venv": true,
+        "venv": true,
+        "scratch": true,
+        "tests/eval_results_*.json": true
+      },
+      "blocked_sample_paths": {
+        ".git/config": true,
+        ".gitignore": true,
+        ".env": true,
+        ".env.local": true,
+        "app/__pycache__/main.cpython-313.pyc": true,
+        ".pytest_cache/README.md": true,
+        ".venv/pyvenv.cfg": true,
+        "venv/pyvenv.cfg": true,
+        "scratch/tmp.txt": true,
+        "tests/eval_results_gemini.json": true
+      },
+      "allowed_runtime_paths": {
+        ".env.example": true,
+        "requirements.txt": true,
+        "app/main.py": true,
+        "data/figure_descriptions.json": true,
+        "scripts/ingest.py": true,
+        "Machine_Learning_Essentials.pdf": true
+      },
+      "passed": true
+    },
+    "dockerfile_audit": {
+      "file_exists": true,
+      "base_images": [
+        "python:3.11-slim"
+      ],
+      "workdirs": [
+        "/app"
+      ],
+      "copy_targets": [
+        {
+          "source": "requirements.txt",
+          "destination": "./",
+          "exists_in_project": true,
+          "blocked_by_dockerignore": false
+        },
+        {
+          "source": "app",
+          "destination": "./app",
+          "exists_in_project": true,
+          "blocked_by_dockerignore": false
+        },
+        {
+          "source": "data",
+          "destination": "./data",
+          "exists_in_project": true,
+          "blocked_by_dockerignore": false
+        },
+        {
+          "source": "scripts",
+          "destination": "./scripts",
+          "exists_in_project": true,
+          "blocked_by_dockerignore": false
+        },
+        {
+          "source": "Machine_Learning_Essentials.pdf",
+          "destination": "./Machine_Learning_Essentials.pdf",
+          "exists_in_project": true,
+          "blocked_by_dockerignore": false
+        }
+      ],
+      "non_root_user": "appuser",
+      "exposed_ports": [
+        "8000"
+      ],
+      "has_healthcheck": true,
+      "healthcheck_instruction": "--interval=30s --timeout=5s --start-period=20s --retries=3 CMD python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)\" || exit 1",
+      "cmd_instruction": "[\"uvicorn\", \"app.main:app\", \"--host\", \"0.0.0.0\", \"--port\", \"8000\"]",
+      "passed": true
+    },
+    "compose_audit": {
+      "file_exists": true,
+      "services": [
+        "ml-essentials-rag"
+      ],
+      "ports": [
+        "8000:8000"
+      ],
+      "env_file": [
+        {
+          "path": ".env",
+          "required": false
+        }
+      ],
+      "env_file_optional_verified": true,
+      "pdf_path_configured": "Machine_Learning_Essentials.pdf",
+      "pdf_path_exists": true,
+      "has_healthcheck": true,
+      "healthcheck_test": [
+        "CMD",
+        "python",
+        "-c",
+        "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      ],
+      "passed": true
+    },
+    "ast_dependency_audit": {
+      "scanned_directories": [
+        "app",
+        "scripts"
+      ],
+      "scanned_files_count": 16,
+      "requirements_file": "requirements.txt",
+      "declared_requirements": [
+        "fastapi",
+        "uvicorn",
+        "pydantic",
+        "python-dotenv",
+        "httpx",
+        "pymupdf",
+        "pdfplumber",
+        "faiss-cpu",
+        "rank-bm25",
+        "sentence-transformers",
+        "sympy",
+        "google-genai",
+        "torch",
+        "transformers",
+        "pillow",
+        "pytest"
+      ],
+      "third_party_imports": {
+        "PIL": {
+          "distribution": "pillow",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "pillow"
+          ],
+          "files": [
+            "scripts/run_extract_visuals.py"
+          ]
+        },
+        "dotenv": {
+          "distribution": "python-dotenv",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "python-dotenv"
+          ],
+          "files": [
+            "app/config.py"
+          ]
+        },
+        "faiss": {
+          "distribution": "faiss-cpu",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "faiss-cpu"
+          ],
+          "files": [
+            "app/retriever.py"
+          ]
+        },
+        "fastapi": {
+          "distribution": "fastapi",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "fastapi"
+          ],
+          "files": [
+            "app/main.py"
+          ]
+        },
+        "fitz": {
+          "distribution": "pymupdf",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "pymupdf"
+          ],
+          "files": [
+            "app/extractor.py",
+            "app/visuals.py"
+          ]
+        },
+        "google": {
+          "distribution": "google-genai",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "google-genai"
+          ],
+          "files": [
+            "app/llm.py",
+            "app/visuals.py"
+          ]
+        },
+        "httpx": {
+          "distribution": "httpx",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "httpx"
+          ],
+          "files": [
+            "app/llm.py",
+            "scripts/evaluate_benchmark.py"
+          ]
+        },
+        "numpy": {
+          "distribution": "numpy",
+          "mapping_type": "transitive",
+          "requirement_entries": [
+            "faiss-cpu",
+            "rank-bm25",
+            "sentence-transformers",
+            "transformers"
+          ],
+          "files": [
+            "app/retriever.py"
+          ]
+        },
+        "pdfplumber": {
+          "distribution": "pdfplumber",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "pdfplumber"
+          ],
+          "files": [
+            "app/extractor.py",
+            "app/visuals.py"
+          ]
+        },
+        "pydantic": {
+          "distribution": "pydantic",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "pydantic"
+          ],
+          "files": [
+            "app/contracts.py",
+            "app/llm.py"
+          ]
+        },
+        "rank_bm25": {
+          "distribution": "rank-bm25",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "rank-bm25"
+          ],
+          "files": [
+            "app/retriever.py"
+          ]
+        },
+        "sentence_transformers": {
+          "distribution": "sentence-transformers",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "sentence-transformers"
+          ],
+          "files": [
+            "app/retriever.py"
+          ]
+        },
+        "starlette": {
+          "distribution": "starlette",
+          "mapping_type": "transitive",
+          "requirement_entries": [
+            "fastapi"
+          ],
+          "files": [
+            "app/main.py"
+          ]
+        },
+        "sympy": {
+          "distribution": "sympy",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "sympy"
+          ],
+          "files": [
+            "app/math_engine.py"
+          ]
+        },
+        "torch": {
+          "distribution": "torch",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "torch"
+          ],
+          "files": [
+            "app/llm.py"
+          ]
+        },
+        "transformers": {
+          "distribution": "transformers",
+          "mapping_type": "direct",
+          "requirement_entries": [
+            "transformers"
+          ],
+          "files": [
+            "app/llm.py"
+          ]
+        }
+      },
+      "missing_dependencies": [],
+      "all_dependencies_satisfied": true
+    }
+  },
+  "summary": {
+    "overall_passed": true,
+    "container_runtime_status": "NO_CONTAINER_RUNTIME",
+    "cleanroom_health_ok": true,
+    "dockerfile_healthcheck_ok": true,
+    "smoke_tests_passed": 4,
+    "smoke_tests_total": 4,
+    "static_audits_passed": true,
+    "zero_missing_dependencies": true,
+    "zero_em_dashes": true
+  }
+}

@@ -19,6 +19,7 @@ from app.contracts import ChunkRecord, RetrievedChunk
 BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 EXACT_LABEL_BOOST = 0.15
 MODALITY_BOOST = 0.008
+EXERCISE_SECTION_PENALTY = 0.018
 
 _MODEL_CACHE: dict[str, SentenceTransformer] = {}
 
@@ -91,6 +92,7 @@ _FIGURE_CUE_RE = re.compile(
 _FORMULA_CUE_RE = re.compile(
     r"\b(?:formula|formulas|equation|equations)\b", re.IGNORECASE
 )
+_EXERCISE_CUE_RE = re.compile(r"\bexercises?\b", re.IGNORECASE)
 
 
 def _fold_text(text: str) -> str:
@@ -388,6 +390,7 @@ class HybridRetriever:
         boost_table = bool(_TABLE_CUE_RE.search(query_folded))
         boost_figure = bool(_FIGURE_CUE_RE.search(query_folded))
         boost_formula = bool(_FORMULA_CUE_RE.search(query_folded))
+        wants_exercises = bool(_EXERCISE_CUE_RE.search(query_folded))
 
         exact_label_hits: set[int] = set()
         for idx, chunk in enumerate(self._chunks):
@@ -421,6 +424,9 @@ class HybridRetriever:
                 rrf_score += MODALITY_BOOST
             elif chunk.type == "formula" and boost_formula:
                 rrf_score += MODALITY_BOOST
+
+            if not wants_exercises and "exercises" in chunk.section.lower():
+                rrf_score = max(0.0, rrf_score - EXERCISE_SECTION_PENALTY)
 
             retrieved = RetrievedChunk(
                 chunk=chunk,

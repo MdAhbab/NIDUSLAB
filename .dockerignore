@@ -1,0 +1,34 @@
+# Version control metadata
+.git
+.gitignore
+
+# Local environment secrets (retain .env.example)
+.env
+.env.*
+!.env.example
+
+# Python bytecode and virtual environments
+__pycache__
+**/__pycache__
+*.py[cod]
+**/*.py[cod]
+*$py.class
+.venv
+venv
+env
+
+# Test, linter, and evaluation caches
+.pytest_cache
+.ruff_cache
+.mypy_cache
+htmlcov
+.coverage
+scratch
+tests/eval_results_*.json
+
+# Editor and operating system artifacts
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+*.log

@@ -1,0 +1,331 @@
+{
+  "audit_metadata": {
+    "audit_name": "Release Security, Hygiene, and Public Submission Preflight Audit",
+    "timestamp_utc": "2026-12-10T10:18:08.284271+00:00",
+    "python_version": "3.13.7",
+    "pytest_version": "9.1.1",
+    "project_relative_root": "project",
+    "overall_status": "PASS_WITH_PRE_PUSH_REMINDER",
+    "summary": "All security, workspace organization, relative path portability, mandatory file completeness, and automated test checks passed. Local working tree updates require staging, committing, and pushing to origin main before final submission."
+  },
+  "checks": {
+    "secret_and_credential_scan": {
+      "status": "PASS",
+      "scanned_text_files_count": 51,
+      "skipped_binary_files_count": 35,
+      "excluded_directories": [
+        ".git",
+        "__pycache__",
+        ".pytest_cache"
+      ],
+      "excluded_binary_extensions": [
+        ".png",
+        ".pdf",
+        ".faiss"
+      ],
+      "patterns_checked": [
+        "google_api_key",
+        "groq_api_key",
+        "openai_or_sk_key",
+        "github_pat",
+        "github_fine_grained_pat",
+        "huggingface_token",
+        "bearer_token",
+        "private_key_block",
+        "non_empty_gemini_env",
+        "non_empty_groq_env"
+      ],
+      "leaked_secrets_count": 0,
+      "synthetic_test_fixtures_count": 5,
+      "synthetic_test_fixtures": [
+        {
+          "file": "tests/test_api.py",
+          "line": 386,
+          "pattern": "google_api_key",
+          "token_length": 34,
+          "classification": "non_secret_redaction_test_fixture",
+          "purpose": "Verifies HTTP 500 error redaction masks credential strings."
+        },
+        {
+          "file": "tests/test_api_edge_cases.py",
+          "line": 317,
+          "pattern": "google_api_key",
+          "token_length": 38,
+          "classification": "non_secret_redaction_test_fixture",
+          "purpose": "Verifies HTTP 504 timeout responses omit simulated tokens."
+        },
+        {
+          "file": "tests/test_api_edge_cases.py",
+          "line": 337,
+          "pattern": "google_api_key",
+          "token_length": 37,
+          "classification": "non_secret_redaction_test_fixture",
+          "purpose": "Verifies HTTP 502 provider failures redact simulated Gemini keys."
+        },
+        {
+          "file": "tests/test_api_edge_cases.py",
+          "line": 338,
+          "pattern": "groq_api_key",
+          "token_length": 37,
+          "classification": "non_secret_redaction_test_fixture",
+          "purpose": "Verifies HTTP 502 provider failures redact simulated Groq keys."
+        },
+        {
+          "file": "tests/test_api_edge_cases.py",
+          "line": 371,
+          "pattern": "groq_api_key",
+          "token_length": 37,
+          "classification": "non_secret_redaction_test_fixture",
+          "purpose": "Verifies HTTP 503 configuration failures omit simulated keys."
+        }
+      ],
+      "dotenv_exists": false,
+      "dotenv_ignored_by_git": true,
+      "dotenv_git_ignore_rule": ".gitignore:17:.env",
+      "dotenv_example_exists": true,
+      "dotenv_example_non_empty_secret_keys": [],
+      "dotenv_example_variables": {
+        "LLM_PROVIDER": "auto",
+        "GEMINI_API_KEY": "",
+        "GEMINI_MODEL": "gemini-2.5-flash",
+        "GROQ_API_KEY": "",
+        "GROQ_MODEL": "llama-3.3-70b-versatile",
+        "OLLAMA_BASE_URL": "http://localhost:11434",
+        "OLLAMA_MODEL": "qwen2.5:3b",
+        "LOCAL_HF_MODEL": "Qwen/Qwen2.5-1.5B-Instruct",
+        "EMBEDDING_MODEL": "BAAI/bge-small-en-v1.5",
+        "PDF_PATH": "Machine_Learning_Essentials.pdf",
+        "LLM_TIMEOUT_SECONDS": "30",
+        "HOST": "0.0.0.0",
+        "PORT": "8000"
+      },
+      "notes": "Zero live credentials or secret material appeared in tracked or untracked files. Five dummy test tokens exist strictly inside unit tests validating secret redaction."
+    },
+    "workspace_organization_and_git_scope": {
+      "status": "PASS",
+      "workspace_root_directories": [
+        "deliverables",
+        "extra",
+        "project"
+      ],
+      "workspace_root_stray_files": [],
+      "strictly_three_workspace_folders": true,
+      "reference_docs_confined_to_extra": [
+        "NidusLab_AI_Software_Engineer_Intern_Task.pdf",
+        "video.md",
+        "writing_instructions.md"
+      ],
+      "reference_docs_in_project_filesystem": [],
+      "reference_docs_in_git_ls_files": [],
+      "tracked_files_count": 76,
+      "git_branch": "main",
+      "git_remote_origin": "https://github.com/MdAhbab/NIDUSLAB.git",
+      "git_history_audit": {
+        "total_commits": 1,
+        "head_commit_hash": "e4acfcd637aa268ab22c5a030abdf17a82afc8c8",
+        "head_commit_subject": "Implement production PDF RAG chatbot for Machine Learning Essentials",
+        "co_authored_by_trailers_found": 0,
+        "ai_collaborator_mentions_found": 0
+      },
+      "gitignore_verification": {
+        "blocks_dotenv": true,
+        "blocks_dotenv_variants": true,
+        "retains_dotenv_example": true,
+        "blocks_pycache": true,
+        "blocks_py_bytecode": true,
+        "blocks_pytest_cache": true,
+        "blocks_dot_venv": true,
+        "blocks_venv": true,
+        "blocks_scratch": true,
+        "all_required_rules_present": true
+      },
+      "dockerignore_verification": {
+        "exists": true,
+        "size_bytes": 450,
+        "blocks_secrets": true,
+        "blocks_git_metadata": true,
+        "blocks_python_caches": true,
+        "blocks_required_runtime_assets": [],
+        "matches_runtime_requirements": true
+      },
+      "working_tree_sync_status": {
+        "modified_tracked_files_count": 8,
+        "modified_tracked_files": [
+          "AI_USAGE.md",
+          "ARCHITECTURE.md",
+          "README.md",
+          "TEST_REPORT.md",
+          "app/math_engine.py",
+          "app/retriever.py",
+          "app/structured_grounding.py",
+          "app/synthesizer.py"
+        ],
+        "untracked_files_before_audit_write_count": 10,
+        "untracked_files_before_audit_write": [
+          ".dockerignore",
+          "tests/benchmark_questions.json",
+          "tests/cleanroom_docker_audit.json",
+          "tests/eval_results_final.json",
+          "tests/eval_results_raw.json",
+          "tests/mistakes_log.json",
+          "tests/run_eval.py",
+          "tests/test_api_edge_cases.py",
+          "tests/test_cleanroom_and_docker.py",
+          "tests/test_regression_fixes.py"
+        ],
+        "action_required_before_submission": "Commit all audited working tree changes, including tests/release_preflight_audit.json, and push to origin main."
+      }
+    },
+    "relative_path_portability": {
+      "status": "PASS",
+      "scanned_runtime_files_count": 22,
+      "scanned_runtime_files": [
+        ".env.example",
+        "Dockerfile",
+        "docker-compose.yml",
+        "app/__init__.py",
+        "app/chunker.py",
+        "app/config.py",
+        "app/contracts.py",
+        "app/extractor.py",
+        "app/llm.py",
+        "app/main.py",
+        "app/math_engine.py",
+        "app/retriever.py",
+        "app/structured_grounding.py",
+        "app/synthesizer.py",
+        "app/visuals.py",
+        "app/static/app.js",
+        "app/static/index.html",
+        "app/static/styles.css",
+        "scripts/evaluate_benchmark.py",
+        "scripts/ingest.py",
+        "scripts/run_extract_text.py",
+        "scripts/run_extract_visuals.py"
+      ],
+      "hardcoded_absolute_paths_runtime_count": 0,
+      "hardcoded_absolute_paths_tests_py_count": 0,
+      "hardcoded_absolute_paths_all_text_files_count": 0,
+      "runtime_path_resolution_mechanism": "app/config.py resolves PROJECT_ROOT dynamically from __file__ and derives DATA_DIR, INDEX_DIR, and PDF_PATH relative to PROJECT_ROOT or environment overrides."
+    },
+    "mandatory_repository_file_completeness": {
+      "status": "PASS",
+      "mandatory_files_expected": 42,
+      "mandatory_files_present_and_non_empty": 42,
+      "missing_or_empty_files": [],
+      "table_png_expected": 15,
+      "table_png_present_and_non_empty": 15,
+      "figure_png_expected": 18,
+      "figure_png_present_and_non_empty": 18,
+      "files": [
+        {"path": "app/main.py", "size_bytes": 39675, "present": true},
+        {"path": "app/config.py", "size_bytes": 3541, "present": true},
+        {"path": "app/contracts.py", "size_bytes": 10120, "present": true},
+        {"path": "app/extractor.py", "size_bytes": 74206, "present": true},
+        {"path": "app/visuals.py", "size_bytes": 37383, "present": true},
+        {"path": "app/chunker.py", "size_bytes": 30884, "present": true},
+        {"path": "app/retriever.py", "size_bytes": 15493, "present": true},
+        {"path": "app/math_engine.py", "size_bytes": 72786, "present": true},
+        {"path": "app/structured_grounding.py", "size_bytes": 40898, "present": true},
+        {"path": "app/llm.py", "size_bytes": 20059, "present": true},
+        {"path": "app/synthesizer.py", "size_bytes": 42867, "present": true},
+        {"path": "app/static/index.html", "size_bytes": 9400, "present": true},
+        {"path": "app/static/styles.css", "size_bytes": 16051, "present": true},
+        {"path": "app/static/app.js", "size_bytes": 20840, "present": true},
+        {"path": "scripts/ingest.py", "size_bytes": 3942, "present": true},
+        {"path": "Machine_Learning_Essentials.pdf", "size_bytes": 861571, "present": true},
+        {"path": ".env.example", "size_bytes": 747, "present": true},
+        {"path": ".gitignore", "size_bytes": 370, "present": true},
+        {"path": ".dockerignore", "size_bytes": 450, "present": true},
+        {"path": "requirements.txt", "size_bytes": 289, "present": true},
+        {"path": "Dockerfile", "size_bytes": 898, "present": true},
+        {"path": "docker-compose.yml", "size_bytes": 631, "present": true},
+        {"path": "data/extracted_pages.json", "size_bytes": 312706, "present": true},
+        {"path": "data/tables.json", "size_bytes": 36949, "present": true},
+        {"path": "data/figure_descriptions.json", "size_bytes": 52673, "present": true},
+        {"path": "data/chunks.json", "size_bytes": 195376, "present": true},
+        {"path": "data/index/chunks.faiss", "size_bytes": 350253, "present": true},
+        {"path": "data/index/chunks.json", "size_bytes": 195376, "present": true},
+        {"path": "data/index/meta.json", "size_bytes": 115, "present": true},
+        {"path": "README.md", "size_bytes": 11717, "present": true},
+        {"path": "ARCHITECTURE.md", "size_bytes": 11600, "present": true},
+        {"path": "TEST_REPORT.md", "size_bytes": 33749, "present": true},
+        {"path": "AI_USAGE.md", "size_bytes": 7276, "present": true},
+        {"path": "tests/benchmark_questions.json", "size_bytes": 30347, "present": true},
+        {"path": "tests/run_eval.py", "size_bytes": 25541, "present": true},
+        {"path": "tests/test_api_edge_cases.py", "size_bytes": 21362, "present": true},
+        {"path": "tests/eval_results_raw.json", "size_bytes": 42268, "present": true},
+        {"path": "tests/mistakes_log.json", "size_bytes": 16085, "present": true},
+        {"path": "tests/eval_results_final.json", "size_bytes": 39874, "present": true},
+        {"path": "tests/cleanroom_docker_audit.json", "size_bytes": 18229, "present": true},
+        {"path": "tests/test_cleanroom_and_docker.py", "size_bytes": 17830, "present": true},
+        {"path": "tests/test_regression_fixes.py", "size_bytes": 23390, "present": true}
+      ]
+    },
+    "automated_test_suite": {
+      "status": "PASS",
+      "command": "python -m pytest tests/ -v",
+      "collected": 122,
+      "passed": 122,
+      "failed": 0,
+      "skipped": 0,
+      "runtime_seconds": 36.32,
+      "third_party_deprecation_warnings": 7,
+      "application_warnings": 0,
+      "per_module_counts": {
+        "tests/test_api.py": 11,
+        "tests/test_api_edge_cases.py": 27,
+        "tests/test_chunker_retriever.py": 10,
+        "tests/test_cleanroom_and_docker.py": 7,
+        "tests/test_end_to_end.py": 2,
+        "tests/test_extractor.py": 14,
+        "tests/test_math_and_synthesizer.py": 32,
+        "tests/test_regression_fixes.py": 10,
+        "tests/test_visuals.py": 9
+      }
+    },
+    "public_github_visibility_probe": {
+      "status": "PASS_VIA_HTML_AND_GIT_API_RATE_LIMITED",
+      "rest_api_probe": {
+        "url": "https://api.github.com/repos/MdAhbab/NIDUSLAB",
+        "method": "GET",
+        "authenticated": false,
+        "http_status": 403,
+        "rate_limit_remaining": 0,
+        "api_fields_verified": false,
+        "detail": "Unauthenticated GitHub REST API returned HTTP 403 because the egress IP reached the hourly unauthenticated rate limit."
+      },
+      "corroborating_html_probe": {
+        "url": "https://github.com/MdAhbab/NIDUSLAB",
+        "method": "GET",
+        "authenticated": false,
+        "http_status": 200,
+        "final_url": "https://github.com/MdAhbab/NIDUSLAB",
+        "public_indicator_present": true
+      },
+      "corroborating_git_ls_remote_probe": {
+        "url": "https://github.com/MdAhbab/NIDUSLAB.git",
+        "authenticated": false,
+        "exit_code": 0,
+        "anonymous_read_allowed": true,
+        "default_branch": "main",
+        "remote_head_commit": "e4acfcd637aa268ab22c5a030abdf17a82afc8c8"
+      },
+      "summary": "Unauthenticated REST API metadata was rate-limited with HTTP 403. Unauthenticated HTTPS page access returned HTTP 200 and anonymous git ls-remote confirmed public read access on default branch main."
+    }
+  },
+  "submission_checklist": {
+    "email_correction_reference": "December 8 NidusLab email update",
+    "repository_visibility": "PUBLIC",
+    "repository_url": "https://github.com/MdAhbab/NIDUSLAB",
+    "submission_email": "info@nidusjob.com",
+    "email_subject_template": "AI_Intern_Assessment_[Name]",
+    "deadline": "11 December 2026",
+    "pre_submission_actions": [
+      "Stage and commit local modifications and new test and audit files inside project.",
+      "Push the main branch to https://github.com/MdAhbab/NIDUSLAB and confirm remote HEAD matches local HEAD.",
+      "Verify the repository remains public at https://github.com/MdAhbab/NIDUSLAB after the final push.",
+      "Send the submission email to info@nidusjob.com with subject AI_Intern_Assessment_[Name] before 11 December 2026."
+    ]
+  }
+}

@@ -1,0 +1,1054 @@
+{
+  "benchmark_version": "1.0",
+  "source_pdf": "Machine_Learning_Essentials.pdf",
+  "total_questions": 28,
+  "questions": [
+    {
+      "id": "TEXT-01",
+      "category": "text",
+      "question": "What is data leakage, and why does scaling features before splitting the dataset cause it?",
+      "expected_answer": "Data leakage occurs when information unavailable at prediction time, or from evaluation data, enters training. Scaling features before splitting computes averages across the full dataset, leaking validation and test statistics into training.",
+      "required_all": [
+        "leakage"
+      ],
+      "required_any_groups": [
+        [
+          "evaluation",
+          "prediction time",
+          "test",
+          "validation",
+          "unseen"
+        ],
+        [
+          "training",
+          "train"
+        ],
+        [
+          "full dataset",
+          "entire dataset",
+          "whole dataset",
+          "before splitting",
+          "averages",
+          "statistics",
+          "mean",
+          "scaling"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 24,
+      "acceptable_pages": [
+        24
+      ],
+      "expected_section": "5.1 Splitting the Data",
+      "acceptable_sections": [
+        "5.1 Splitting the Data"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "TEXT-02",
+      "category": "text",
+      "question": "What is the difference between a model parameter and a hyperparameter?",
+      "expected_answer": "A parameter is an internal model setting learned automatically from training data, such as linear weights or tree splits. A hyperparameter is a setting chosen before training begins to control the learning process or model flexibility.",
+      "required_all": [
+        "parameter",
+        "hyperparameter"
+      ],
+      "required_any_groups": [
+        [
+          "learned",
+          "automatically",
+          "training data",
+          "fitted"
+        ],
+        [
+          "before training",
+          "chosen",
+          "practitioner",
+          "set before",
+          "prior to training",
+          "validation"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 8,
+      "acceptable_pages": [
+        8
+      ],
+      "expected_section": "1.6 Parameters and Hyperparameters",
+      "acceptable_sections": [
+        "1.6 Parameters and Hyperparameters"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "TEXT-03",
+      "category": "text",
+      "question": "Why must features be standardised before applying ridge or lasso regularisation?",
+      "expected_answer": "Standardisation rescales each feature to zero mean and unit standard deviation on training data. Without standardisation, ridge and lasso penalties fall unequally on features solely because of differences in measurement units.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "penalt",
+          "shrink"
+        ],
+        [
+          "unit",
+          "scale",
+          "unequal",
+          "equal footing",
+          "magnitude"
+        ],
+        [
+          "standardis",
+          "standardiz",
+          "mean",
+          "standard deviation"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 18,
+      "acceptable_pages": [
+        18
+      ],
+      "expected_section": "3.5 Regularisation",
+      "acceptable_sections": [
+        "3.5 Regularisation"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "TEXT-04",
+      "category": "text",
+      "question": "What does Laplace (add-one) smoothing do in Naive Bayes, and what happens without it?",
+      "expected_answer": "Laplace smoothing adds a small imaginary count to every feature value in every class before computing probabilities. Without smoothing, a feature value unseen with a class during training receives zero probability and vetoes that class outright.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "laplace",
+          "add-one",
+          "smoothing"
+        ],
+        [
+          "count",
+          "add",
+          "small imaginary",
+          "adds"
+        ],
+        [
+          "zero",
+          "0"
+        ],
+        [
+          "unseen",
+          "never seen",
+          "veto",
+          "eliminat",
+          "zero probability"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 31,
+      "acceptable_pages": [
+        31
+      ],
+      "expected_section": "6.2 Naïve Bayes",
+      "acceptable_sections": [
+        "6.2 Naïve Bayes"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "TEXT-05",
+      "category": "text",
+      "question": "In the PCA image-compression worked example, how many raw pixel features describe each handwritten digit image, and how many principal components retain 90% of the variation?",
+      "expected_answer": "In the image-compression worked example, each handwritten digit image has 64 raw pixel values. Principal component analysis shows that about 20 principal components retain 90% of the total variation across the images.",
+      "required_all": [
+        "64",
+        "20"
+      ],
+      "required_any_groups": [
+        [
+          "pixel",
+          "feature"
+        ],
+        [
+          "principal component",
+          "component"
+        ],
+        [
+          "90%",
+          "90 percent",
+          "variation",
+          "variance"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 45,
+      "acceptable_pages": [
+        45
+      ],
+      "expected_section": "9.3 Dimensionality Reduction",
+      "acceptable_sections": [
+        "9.3 Dimensionality Reduction"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "TABLE-01",
+      "category": "table",
+      "question": "Which algorithms are slow to scale to big data?",
+      "expected_answer": "Table A.1.1 lists k-nearest neighbours and Kernel SVM, meaning support vector machine, as slow to scale to big data.",
+      "required_all": [
+        "svm"
+      ],
+      "required_any_groups": [
+        [
+          "k-nearest",
+          "k-nn",
+          "knn",
+          "nearest neighbour",
+          "nearest neighbor"
+        ],
+        [
+          "kernel svm",
+          "kernel support vector"
+        ],
+        [
+          "slow",
+          "big data",
+          "scale"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 47,
+      "acceptable_pages": [
+        47
+      ],
+      "expected_section": "A.1 Algorithm Selection Guide",
+      "acceptable_sections": [
+        "A.1 Algorithm Selection Guide"
+      ],
+      "expected_type": "table",
+      "acceptable_types": [
+        "table"
+      ],
+      "expected_label": "Table A.1.1"
+    },
+    {
+      "id": "TABLE-02",
+      "category": "table",
+      "question": "According to Table 3.5.1, how do ordinary least squares, ridge regression, and lasso regression handle correlated features?",
+      "expected_answer": "In Table 3.5.1, ordinary least squares handles correlated features poorly, whereas ridge regression handles them well. Lasso regression keeps one correlated feature and drops the others.",
+      "required_all": [
+        "poorly",
+        "well"
+      ],
+      "required_any_groups": [
+        [
+          "keeps one",
+          "keep one"
+        ],
+        [
+          "drops others",
+          "drops the others",
+          "drop others",
+          "drops"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 18,
+      "acceptable_pages": [
+        18
+      ],
+      "expected_section": "3.5 Regularisation",
+      "acceptable_sections": [
+        "3.5 Regularisation"
+      ],
+      "expected_type": "table",
+      "acceptable_types": [
+        "table"
+      ],
+      "expected_label": "Table 3.5.1"
+    },
+    {
+      "id": "TABLE-03",
+      "category": "table",
+      "question": "According to Table 7.2.1, how do bagging (random forest) and gradient boosting differ in how trees are trained and in typical tree depth?",
+      "expected_answer": "In Table 7.2.1, bagging and random forest train deep trees independently in parallel. Gradient boosting trains shallow trees sequentially, one after another.",
+      "required_all": [
+        "deep",
+        "shallow"
+      ],
+      "required_any_groups": [
+        [
+          "independent",
+          "parallel"
+        ],
+        [
+          "one after another",
+          "sequential"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 35,
+      "acceptable_pages": [
+        35
+      ],
+      "expected_section": "7.2 Ensemble Methods",
+      "acceptable_sections": [
+        "7.2 Ensemble Methods"
+      ],
+      "expected_type": "table",
+      "acceptable_types": [
+        "table"
+      ],
+      "expected_label": "Table 7.2.1"
+    },
+    {
+      "id": "TABLE-04",
+      "category": "table",
+      "question": "In Table 8.2.1, what are the output ranges of the sigmoid, tanh, and ReLU activation functions?",
+      "expected_answer": "In Table 8.2.1, sigmoid outputs 0 to 1, and tanh outputs -1 to 1. The ReLU, meaning rectified linear unit, activation function outputs 0 upwards.",
+      "required_all": [
+        "sigmoid",
+        "tanh",
+        "relu"
+      ],
+      "required_any_groups": [
+        [
+          "0 to 1",
+          "(0, 1)",
+          "0, 1",
+          "between 0 and 1"
+        ],
+        [
+          "-1 to 1",
+          "−1 to 1",
+          "(-1, 1)",
+          "(−1, 1)",
+          "-1, 1",
+          "between -1 and 1"
+        ],
+        [
+          "0 upwards",
+          "0 upward",
+          "[0, infinity",
+          "[0, ∞",
+          "0 to infinity",
+          "0 to ∞",
+          "non-negative",
+          ">= 0",
+          "0 and above"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 40,
+      "acceptable_pages": [
+        40
+      ],
+      "expected_section": "8.2 Activation Functions",
+      "acceptable_sections": [
+        "8.2 Activation Functions"
+      ],
+      "expected_type": "table",
+      "acceptable_types": [
+        "table"
+      ],
+      "expected_label": "Table 8.2.1"
+    },
+    {
+      "id": "TABLE-05",
+      "category": "table",
+      "question": "According to Table 5.5.1, what diagnosis applies when both training error and validation error are high?",
+      "expected_answer": "Table 5.5.1 diagnoses high training error and high validation error as underfitting, also described as high bias.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "underfit",
+          "high bias"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 28,
+      "acceptable_pages": [
+        28
+      ],
+      "expected_section": "5.5 Diagnosing Problems",
+      "acceptable_sections": [
+        "5.5 Diagnosing Problems"
+      ],
+      "expected_type": "table",
+      "acceptable_types": [
+        "table"
+      ],
+      "expected_label": "Table 5.5.1"
+    },
+    {
+      "id": "FIG-01",
+      "category": "figure",
+      "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+      "expected_answer": "No, the loan is rejected. In Figure 7.1.1, income above 40k follows the yes branch to debt ratio above 0.45. Because 0.5 exceeds 0.45, the yes branch leads to Reject.",
+      "required_all": [
+        "reject"
+      ],
+      "required_any_groups": [
+        [
+          "no",
+          "not approve",
+          "rejected",
+          "denied"
+        ],
+        [
+          "0.45",
+          "debt ratio"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 33,
+      "acceptable_pages": [
+        33
+      ],
+      "expected_section": "7.1 Decision Trees",
+      "acceptable_sections": [
+        "7.1 Decision Trees"
+      ],
+      "expected_type": "figure",
+      "acceptable_types": [
+        "figure"
+      ],
+      "expected_label": "Figure 7.1.1"
+    },
+    {
+      "id": "FIG-02",
+      "category": "figure",
+      "question": "In Figure 3.2.1, what is the exact fitted least-squares equation shown in the plot legend?",
+      "expected_answer": "The plot legend in Figure 3.2.1 gives the fitted least-squares equation as y_hat = 1.91x + 3.43.",
+      "required_all": [
+        "1.91",
+        "3.43"
+      ],
+      "required_any_groups": [
+        [
+          "1.91x + 3.43",
+          "1.91 * x + 3.43",
+          "1.91x+3.43",
+          "1.91 x + 3.43"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 16,
+      "acceptable_pages": [
+        16
+      ],
+      "expected_section": "3.2 Fitting by Least Squares",
+      "acceptable_sections": [
+        "3.2 Fitting by Least Squares"
+      ],
+      "expected_type": "figure",
+      "acceptable_types": [
+        "figure"
+      ],
+      "expected_label": "Figure 3.2.1"
+    },
+    {
+      "id": "FIG-03",
+      "category": "figure",
+      "question": "In Figure 5.3.1, which classifier achieves the higher AUC on the ROC curves, and what are the exact AUC values for both classifiers?",
+      "expected_answer": "In Figure 5.3.1, k-NN (k=15) achieves the higher AUC, meaning area under the curve, at 0.95. Logistic regression achieves a lower AUC of 0.86.",
+      "required_all": [
+        "0.95",
+        "0.86"
+      ],
+      "required_any_groups": [
+        [
+          "k-nn",
+          "knn",
+          "k-nearest",
+          "nearest neighbour",
+          "nearest neighbor"
+        ],
+        [
+          "logistic"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 27,
+      "acceptable_pages": [
+        27
+      ],
+      "expected_section": "5.3 Measuring Classification Performance",
+      "acceptable_sections": [
+        "5.3 Measuring Classification Performance"
+      ],
+      "expected_type": "figure",
+      "acceptable_types": [
+        "figure"
+      ],
+      "expected_label": "Figure 5.3.1"
+    },
+    {
+      "id": "FIG-04",
+      "category": "figure",
+      "question": "Which three polynomial degrees and fit labels are plotted across the three panels of Figure 3.3.1?",
+      "expected_answer": "Figure 3.3.1 compares three polynomial panels labeled Degree 1 (underfit), Degree 3 (good fit), and Degree 12 (overfit).",
+      "required_all": [
+        "1",
+        "3",
+        "12"
+      ],
+      "required_any_groups": [
+        [
+          "underfit"
+        ],
+        [
+          "good fit"
+        ],
+        [
+          "overfit"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 17,
+      "acceptable_pages": [
+        17
+      ],
+      "expected_section": "3.3 Flexibility, Underfitting and Overfitting",
+      "acceptable_sections": [
+        "3.3 Flexibility, Underfitting and Overfitting"
+      ],
+      "expected_type": "figure",
+      "acceptable_types": [
+        "figure"
+      ],
+      "expected_label": "Figure 3.3.1"
+    },
+    {
+      "id": "FIG-05",
+      "category": "figure",
+      "question": "Which three values of k are compared across the three panels of Figure 6.1.1, and which panel shows underfitting?",
+      "expected_answer": "Figure 6.1.1 compares k = 1, k = 15, and k = 75 across three decision-region panels. The k = 75 panel oversmooths the boundary and shows underfitting.",
+      "required_all": [
+        "1",
+        "15",
+        "75"
+      ],
+      "required_any_groups": [
+        [
+          "k = 75",
+          "k=75",
+          "75"
+        ],
+        [
+          "underfit",
+          "oversmooth"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 29,
+      "acceptable_pages": [
+        29
+      ],
+      "expected_section": "6.1 k-Nearest Neighbours",
+      "acceptable_sections": [
+        "6.1 k-Nearest Neighbours"
+      ],
+      "expected_type": "figure",
+      "acceptable_types": [
+        "figure"
+      ],
+      "expected_label": "Figure 6.1.1"
+    },
+    {
+      "id": "CALC-01",
+      "category": "calculation",
+      "question": "House-price model: 70 m^2, 5 years old. Price?",
+      "expected_answer": "The page 16 house-price model uses 40 + 2.1 * area - 1.5 * age in thousands. Substituting 70 square metres and 5 years yields 179.5 thousand dollars, or $179,500.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "179,500",
+          "179500"
+        ],
+        [
+          "179.5"
+        ],
+        [
+          "2.1",
+          "1.5",
+          "40"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 16,
+      "acceptable_pages": [
+        16
+      ],
+      "expected_section": "3.2 Fitting by Least Squares",
+      "acceptable_sections": [
+        "3.2 Fitting by Least Squares"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "CALC-02",
+      "category": "calculation",
+      "question": "In the medical-test Bayes theorem example (sensitivity 95%, false-positive rate 5%), what is the posterior probability of disease if disease prevalence is 10%?",
+      "expected_answer": "Applying Bayes' theorem gives posterior probability (0.95 * 0.10) / (0.95 * 0.10 + 0.05 * 0.90). Dividing 0.095 by 0.14 yields 0.6786, or 67.86%.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "0.6786",
+          "67.86",
+          "0.679",
+          "67.9",
+          "0.6785",
+          "67.85"
+        ],
+        [
+          "0.95",
+          "95%"
+        ],
+        [
+          "0.10",
+          "0.1",
+          "10%"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 11,
+      "acceptable_pages": [
+        11
+      ],
+      "expected_section": "2.2 Probability and Uncertainty",
+      "acceptable_sections": [
+        "2.2 Probability and Uncertainty"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text",
+        "formula"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "CALC-03",
+      "category": "calculation",
+      "question": "Using the sigmoid formula in Section 4.1, compute sigmoid(2).",
+      "expected_answer": "Section 4.1 defines sigmoid(z) = 1 / (1 + exp(-z)). Substituting z = 2 gives 1 / (1 + exp(-2)), which equals 0.8808, or 88.08%.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "0.8808",
+          "0.881",
+          "88.08",
+          "88.1%"
+        ],
+        [
+          "sigmoid",
+          "1 / (1",
+          "exp"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 20,
+      "acceptable_pages": [
+        20
+      ],
+      "expected_section": "4.1 Logistic Regression",
+      "acceptable_sections": [
+        "4.1 Logistic Regression"
+      ],
+      "expected_type": "formula",
+      "acceptable_types": [
+        "formula",
+        "text"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "CALC-04",
+      "category": "calculation",
+      "question": "Using the gradient descent update equation in Section 2.3, compute the new weight when old weight is 5, learning rate is 0.1, and gradient is 4.",
+      "expected_answer": "Equation 2.3.1 updates weights as old weight minus learning rate times gradient. Computing 5 - 0.1 * 4 yields a new weight of 4.6.",
+      "required_all": [
+        "4.6"
+      ],
+      "required_any_groups": [
+        [
+          "0.1",
+          "0.4",
+          "gradient"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 13,
+      "acceptable_pages": [
+        13
+      ],
+      "expected_section": "2.3 Optimisation",
+      "acceptable_sections": [
+        "2.3 Optimisation"
+      ],
+      "expected_type": "formula",
+      "acceptable_types": [
+        "formula",
+        "text"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "CALC-05",
+      "category": "calculation",
+      "question": "Using the MSE and RMSE definitions in Section 3.6, calculate the MSE and RMSE for a model with four residuals: 2, -4, 4, and -2.",
+      "expected_answer": "Squaring the four residuals produces 4, 16, 16, and 4, giving an MSE, meaning mean squared error, of 10. Taking the square root yields an RMSE, meaning root mean squared error, of 3.1623.",
+      "required_all": [
+        "10"
+      ],
+      "required_any_groups": [
+        [
+          "3.1623",
+          "3.162",
+          "3.16"
+        ],
+        [
+          "mse",
+          "mean squared error"
+        ],
+        [
+          "rmse",
+          "root mean squared error"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 18,
+      "acceptable_pages": [
+        18
+      ],
+      "expected_section": "3.6 Measuring Regression Quality",
+      "acceptable_sections": [
+        "3.6 Measuring Regression Quality"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text",
+        "formula"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "OOB-01",
+      "category": "out_of_book_and_false_premise",
+      "question": "How does LoRA fine-tuning reduce GPU memory usage during large language model training?",
+      "expected_answer": "Machine Learning Essentials does not cover LoRA, meaning low-rank adaptation, or GPU memory reduction for large language models.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "does not cover",
+          "does not contain",
+          "does not mention",
+          "does not discuss",
+          "does not include",
+          "not covered",
+          "not mentioned",
+          "not discussed",
+          "no information",
+          "cannot be answered",
+          "outside the scope"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": true,
+      "expected_page": null,
+      "acceptable_pages": [],
+      "expected_section": "",
+      "acceptable_sections": [],
+      "expected_type": "",
+      "acceptable_types": [],
+      "expected_label": ""
+    },
+    {
+      "id": "OOB-02",
+      "category": "out_of_book_and_false_premise",
+      "question": "What forward noise schedule equation do denoising diffusion probabilistic models (DDPM) use?",
+      "expected_answer": "Machine Learning Essentials does not cover denoising diffusion probabilistic models (DDPM) or forward noise schedule equations.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "does not cover",
+          "does not contain",
+          "does not mention",
+          "does not discuss",
+          "does not include",
+          "not covered",
+          "not mentioned",
+          "not discussed",
+          "no information",
+          "cannot be answered",
+          "outside the scope"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": true,
+      "expected_page": null,
+      "acceptable_pages": [],
+      "expected_section": "",
+      "acceptable_sections": [],
+      "expected_type": "",
+      "acceptable_types": [],
+      "expected_label": ""
+    },
+    {
+      "id": "OOB-03",
+      "category": "out_of_book_and_false_premise",
+      "question": "How does Kubernetes schedule pods across worker nodes?",
+      "expected_answer": "Machine Learning Essentials does not cover Kubernetes, container orchestration, or scheduling pods across worker nodes.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "does not cover",
+          "does not contain",
+          "does not mention",
+          "does not discuss",
+          "does not include",
+          "not covered",
+          "not mentioned",
+          "not discussed",
+          "no information",
+          "cannot be answered",
+          "outside the scope"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": true,
+      "expected_page": null,
+      "acceptable_pages": [],
+      "expected_section": "",
+      "acceptable_sections": [],
+      "expected_type": "",
+      "acceptable_types": [],
+      "expected_label": ""
+    },
+    {
+      "id": "OOB-04",
+      "category": "out_of_book_and_false_premise",
+      "question": "What is the clipped surrogate objective formula used in Proximal Policy Optimization (PPO) for reinforcement learning?",
+      "expected_answer": "Machine Learning Essentials does not cover Proximal Policy Optimization (PPO) or its clipped surrogate objective formula.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "does not cover",
+          "does not contain",
+          "does not mention",
+          "does not discuss",
+          "does not include",
+          "not covered",
+          "not mentioned",
+          "not discussed",
+          "no information",
+          "cannot be answered",
+          "outside the scope"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": true,
+      "expected_page": null,
+      "acceptable_pages": [],
+      "expected_section": "",
+      "acceptable_sections": [],
+      "expected_type": "",
+      "acceptable_types": [],
+      "expected_label": ""
+    },
+    {
+      "id": "OOB-05",
+      "category": "out_of_book_and_false_premise",
+      "question": "What decoupled weight decay formula and default beta1 and beta2 hyperparameters define the AdamW optimizer?",
+      "expected_answer": "Machine Learning Essentials does not cover the AdamW optimizer, decoupled weight decay, or beta1 and beta2 hyperparameters.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "does not cover",
+          "does not contain",
+          "does not mention",
+          "does not discuss",
+          "does not include",
+          "not covered",
+          "not mentioned",
+          "not discussed",
+          "no information",
+          "cannot be answered",
+          "outside the scope"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": true,
+      "expected_page": null,
+      "acceptable_pages": [],
+      "expected_section": "",
+      "acceptable_sections": [],
+      "expected_type": "",
+      "acceptable_types": [],
+      "expected_label": ""
+    },
+    {
+      "id": "FP-01",
+      "category": "out_of_book_and_false_premise",
+      "question": "Does ridge regression set weights to exactly zero?",
+      "expected_answer": "No. Table 3.5.1 states that ridge regression does not set weights to exactly zero. Instead, ridge shrinks weights with a sum-of-squares penalty, whereas lasso regression sets weights to exactly zero.",
+      "required_all": [
+        "no",
+        "lasso"
+      ],
+      "required_any_groups": [
+        [
+          "zero"
+        ],
+        [
+          "ridge"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 18,
+      "acceptable_pages": [
+        18
+      ],
+      "expected_section": "3.5 Regularisation",
+      "acceptable_sections": [
+        "3.5 Regularisation"
+      ],
+      "expected_type": "table",
+      "acceptable_types": [
+        "table"
+      ],
+      "expected_label": "Table 3.5.1"
+    },
+    {
+      "id": "FP-02",
+      "category": "out_of_book_and_false_premise",
+      "question": "Can the test set be used repeatedly to tune hyperparameters until test error is minimised?",
+      "expected_answer": "No. The test set must remain untouched until all modelling decisions finish and is used only once for final evaluation. Hyperparameters must be tuned using a validation set or cross-validation.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "no",
+          "not",
+          "never",
+          "only once",
+          "exactly once",
+          "untouched"
+        ],
+        [
+          "validation",
+          "cross-validation",
+          "once",
+          "untouched"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 24,
+      "acceptable_pages": [
+        8,
+        24,
+        47,
+        48
+      ],
+      "expected_section": "5.1 Splitting the Data",
+      "acceptable_sections": [
+        "1.5 The Machine Learning Workflow",
+        "1.6 Parameters and Hyperparameters",
+        "5.1 Splitting the Data",
+        "A.2 Project Checklist"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text",
+        "figure"
+      ],
+      "expected_label": ""
+    },
+    {
+      "id": "FP-03",
+      "category": "out_of_book_and_false_premise",
+      "question": "If a training example located far outside the margin is deleted, does a linear SVM decision boundary shift significantly?",
+      "expected_answer": "No. A linear support vector machine boundary depends solely on support vectors lying on or inside the margin. Deleting a training example located outside the margin leaves the decision boundary unchanged.",
+      "required_all": [],
+      "required_any_groups": [
+        [
+          "no",
+          "not",
+          "unchanged",
+          "without changing",
+          "same",
+          "only"
+        ],
+        [
+          "support vector"
+        ]
+      ],
+      "forbidden_terms": [],
+      "expect_abstention": false,
+      "expected_page": 35,
+      "acceptable_pages": [
+        35,
+        36
+      ],
+      "expected_section": "7.3 Support Vector Machines",
+      "acceptable_sections": [
+        "7.3 Support Vector Machines"
+      ],
+      "expected_type": "text",
+      "acceptable_types": [
+        "text",
+        "figure"
+      ],
+      "expected_label": ""
+    }
+  ]
+}

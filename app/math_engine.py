@@ -35,7 +35,7 @@ _CALC_INTENT_PATTERN = re.compile(
     r"predict|predicted|calculate|compute|evaluate|find|estimate|solve|determine|"
     r"price|probability|residual|loss|gradient|sigmoid|softmax|precision|recall|"
     r"f1|accuracy|specificity|entropy|gini|impurity|distance|odds|log-odds|"
-    r"new\s+weight|updated\s+weight|posterior|fraction\s+of\s+positive"
+    r"mse|rmse|mae|new\s+weight|updated\s+weight|posterior|fraction\s+of\s+positive"
     r")\b",
     re.IGNORECASE,
 )
@@ -1573,6 +1573,197 @@ def _compute_univariate_linear_or_residual(
     return None
 
 
+def _extract_number_series(segment: str) -> list[float]:
+    """Extract a contiguous numeric series separated by commas, semicolons, or 'and'."""
+    series_match = re.search(
+        r"(-?\d+(?:\.\d+)?(?:\s*(?:,|;|and|&)\s*(?:and\s+)?-?\d+(?:\.\d+)?)+)",
+        segment,
+        re.IGNORECASE,
+    )
+    if not series_match:
+        return []
+    return [_parse_float(tok) for tok in _NUMBER_PATTERN.findall(series_match.group(1))]
+
+
+def _compute_regression_metrics(
+    question: str,
+    retrieved_chunks: list[RetrievedChunk],
+) -> MathComputation | None:
+    """Evaluate MSE, RMSE, and MAE from residual or paired prediction vectors (Section 3.6)."""
+    q_low = question.lower().replace("\u2212", "-")
+    wants_mse = bool(re.search(r"\bmse\b|(?<!root\s)mean\s+squared\s+error", q_low))
+    wants_rmse = bool(re.search(r"\brmse\b|root\s+mean\s+squared\s+error", q_low))
+    wants_mae = bool(re.search(r"\bmae\b|mean\s+absolute\s+error", q_low))
+    if not (wants_mse or wants_rmse or wants_mae):
+        return None
+
+    def _is_regression_metric_chunk(chunk: ChunkRecord) -> bool:
+        text_low = chunk.text.lower()
+        return any(
+            tok in text_low
+            for tok in (
+                "mean squared error",
+                "root mean squared error",
+                "mean absolute error",
+                "rmse",
+                "mae",
+                "mse",
+            )
+        )
+
+    def _is_preferred_section_chunk(chunk: ChunkRecord) -> bool:
+        return "3.6" in chunk.section and _is_regression_metric_chunk(chunk)
+
+    chunk = _find_grounding_chunk(retrieved_chunks, _is_preferred_section_chunk)
+    if chunk is None:
+        chunk = _find_grounding_chunk(retrieved_chunks, _is_regression_metric_chunk)
+    if chunk is None:
+        return None
+
+    cleaned = _SECTION_REF_STRIP_PATTERN.sub("", q_low)
+    residuals: list[float] = []
+    actuals: list[float] = []
+    preds: list[float] = []
+
+    # Case 1: Paired actual and predicted bracketed vectors (e.g. y = [10, 20], y_hat = [12, 18]).
+    vec_matches = re.findall(
+        r"[\[\(]\s*(-?\d+(?:\.\d+)?(?:\s*,\s*-?\d+(?:\.\d+)?)+)\s*[\]\)]",
+        cleaned,
+    )
+    has_actual_pred_cues = (
+        any(tok in cleaned for tok in ("actual", "true", "observed", "target", "y =", "y="))
+        and any(tok in cleaned for tok in ("predict", "y_hat", "yhat"))
+    )
+    if len(vec_matches) == 2 and has_actual_pred_cues:
+        actuals = [_parse_float(tok) for tok in vec_matches[0].split(",")]
+        preds = [_parse_float(tok) for tok in vec_matches[1].split(",")]
+        if len(actuals) == len(preds) and 2 <= len(actuals) <= 50:
+            residuals = [
+                safe_eval_expr("actual - pred", {"actual": a_val, "pred": p_val})
+                for a_val, p_val in zip(actuals, preds)
+            ]
+
+    # Case 2: Residual vector after 'residuals'/'errors' or inside a single bracketed list.
+    if not residuals and any(tok in cleaned for tok in ("residual", "error")):
+        if len(vec_matches) == 1:
+            candidate = [_parse_float(tok) for tok in vec_matches[0].split(",")]
+            if 2 <= len(candidate) <= 50:
+                residuals = candidate
+        else:
+            anchor = re.search(
+                r"\b(?:residuals?|prediction\s+errors?)\b\s*(?:[:=]|are|of|is|as)?\s*(.*)$",
+                cleaned,
+                re.IGNORECASE,
+            )
+            if anchor:
+                candidate = _extract_number_series(anchor.group(1))
+                if 2 <= len(candidate) <= 50:
+                    residuals = candidate
+            if not residuals:
+                colon_anchor = re.search(r":\s*(.*)$", cleaned)
+                if colon_anchor:
+                    candidate = _extract_number_series(colon_anchor.group(1))
+                    if 2 <= len(candidate) <= 50:
+                        residuals = candidate
+
+    if len(residuals) < 2:
+        return None
+
+    n = len(residuals)
+    variables: dict[str, float] = {f"r{i}": val for i, val in enumerate(residuals)}
+    variables["n"] = float(n)
+
+    steps: list[str] = []
+    if actuals and preds:
+        steps.append(
+            "Residuals (y_i - y_hat_i): "
+            + ", ".join(
+                f"{_format_number(a)} - {_format_number(p)} = {_format_number(r)}"
+                for a, p, r in zip(actuals, preds, residuals)
+            )
+        )
+    else:
+        steps.append(
+            f"Residuals (n = {n}): ["
+            + ", ".join(_format_number(r) for r in residuals)
+            + "]"
+        )
+
+    formatted_parts: list[str] = []
+    primary_value: float | None = None
+    primary_expr = ""
+    mse_val: float | None = None
+
+    if wants_mse or wants_rmse:
+        sq_terms = " + ".join(f"(r{i} ** 2)" for i in range(n))
+        mse_expr = f"({sq_terms}) / n"
+        mse_val = safe_eval_expr(mse_expr, variables)
+        verify_expr_with_sympy(mse_expr, variables, expected=mse_val)
+
+        sq_vals = [safe_eval_expr(f"r{i} ** 2", variables) for i in range(n)]
+        sum_sq = safe_eval_expr(sq_terms, variables)
+        sq_step_terms = ", ".join(
+            f"({_format_number(r)})^2 = {_format_number(sq)}"
+            if r < 0
+            else f"{_format_number(r)}^2 = {_format_number(sq)}"
+            for r, sq in zip(residuals, sq_vals)
+        )
+        steps.append(f"Squared residuals: {sq_step_terms}; sum = {_format_number(sum_sq)}")
+        steps.append(f"MSE = (1 / {n}) * {_format_number(sum_sq)} = {_format_number(mse_val)}")
+        if wants_mse:
+            formatted_parts.append(f"MSE = {_format_number(mse_val)}")
+            primary_value = mse_val
+            primary_expr = mse_expr
+
+    if wants_rmse and mse_val is not None:
+        sq_terms = " + ".join(f"(r{i} ** 2)" for i in range(n))
+        rmse_expr = f"sqrt(({sq_terms}) / n)"
+        rmse_val = safe_eval_expr(rmse_expr, variables)
+        verify_expr_with_sympy(rmse_expr, variables, expected=rmse_val)
+        steps.append(
+            f"RMSE = sqrt(MSE) = sqrt({_format_number(mse_val)}) = {_format_number(rmse_val)}"
+        )
+        formatted_parts.append(f"RMSE = {_format_number(rmse_val)}")
+        if primary_value is None:
+            primary_value = rmse_val
+            primary_expr = rmse_expr
+
+    if wants_mae:
+        abs_terms = " + ".join(f"abs(r{i})" for i in range(n))
+        mae_expr = f"({abs_terms}) / n"
+        mae_val = safe_eval_expr(mae_expr, variables)
+        verify_expr_with_sympy(mae_expr, variables, expected=mae_val)
+
+        abs_vals = [safe_eval_expr(f"abs(r{i})", variables) for i in range(n)]
+        sum_abs = safe_eval_expr(abs_terms, variables)
+        steps.append(
+            "Absolute residuals: "
+            + ", ".join(f"|{_format_number(r)}| = {_format_number(av)}" for r, av in zip(residuals, abs_vals))
+            + f"; sum = {_format_number(sum_abs)}"
+        )
+        steps.append(f"MAE = (1 / {n}) * {_format_number(sum_abs)} = {_format_number(mae_val)}")
+        formatted_parts.append(f"MAE = {_format_number(mae_val)}")
+        if primary_value is None:
+            primary_value = mae_val
+            primary_expr = mae_expr
+
+    assert primary_value is not None
+    return _build_computation(
+        chunk=chunk,
+        formula_name="Regression Quality Metrics (Section 3.6)",
+        formula_display=(
+            "MSE = (1 / n) * sum((y_i - y_hat_i)^2); "
+            "RMSE = sqrt(MSE); "
+            "MAE = (1 / n) * sum(|y_i - y_hat_i|)"
+        ),
+        expression_evaluated=primary_expr,
+        parameters=variables,
+        numeric_result=primary_value,
+        formatted_result="; ".join(formatted_parts),
+        steps=steps,
+    )
+
+
 def _parse_json_object(raw_text: str) -> dict[str, Any] | None:
     """Extract a JSON object from raw LLM output, stripping optional code fences."""
     cleaned = raw_text.strip()
@@ -1719,6 +1910,7 @@ def detect_and_compute(
         _compute_confusion_metrics,
         _compute_distance,
         _compute_impurity,
+        _compute_regression_metrics,
         _compute_univariate_linear_or_residual,
     )
 

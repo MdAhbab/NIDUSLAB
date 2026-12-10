@@ -1,0 +1,899 @@
+{
+  "run_timestamp_utc": "2026-12-10T10:13:00.495958Z",
+  "stage": "final_tuned",
+  "base_url": "http://127.0.0.1:8012",
+  "llm_provider": "local_hf",
+  "llm_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "total_questions": 28,
+  "passed_questions": 28,
+  "failed_questions": 0,
+  "overall_accuracy_pct": 100.0,
+  "mean_latency_ms": 25792.19,
+  "median_latency_ms": 26646.06,
+  "p95_latency_ms": 58032.5,
+  "schema_violations_count": 0,
+  "category_summary": {
+    "text": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "accuracy_pct": 100.0,
+      "mean_latency_ms": 35301.95
+    },
+    "table": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "accuracy_pct": 100.0,
+      "mean_latency_ms": 26653.84
+    },
+    "figure": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "accuracy_pct": 100.0,
+      "mean_latency_ms": 29461.13
+    },
+    "calculation": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0,
+      "accuracy_pct": 100.0,
+      "mean_latency_ms": 32652.19
+    },
+    "out_of_book_and_false_premise": {
+      "total": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy_pct": 100.0,
+      "mean_latency_ms": 12729.48
+    }
+  },
+  "results": [
+    {
+      "id": "TEXT-01",
+      "category": "text",
+      "question": "What is data leakage, and why does scaling features before splitting the dataset cause it?",
+      "expected_answer": "Data leakage occurs when information unavailable at prediction time, or from evaluation data, enters training. Scaling features before splitting computes averages across the full dataset, leaking validation and test statistics into training.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Data leakage refers to the situation where information that should not be present during training leaks into the model's learning process, leading to overfitting and inflated performance estimates. Scaling features before splitting the dataset can lead to data leakage because this operation involves fitting the scale calculation parameters directly on the entire dataset, which includes both training and validation/test data. This results in the learned scale factors being applied to unseen test data, potentially distorting the model's generalization ability. Therefore, avoiding data leakage requires ensuring that any preprocessing steps like feature scaling are performed solely on the training data and then applied uniformly across all datasets including validation and testing.",
+      "sources": [
+        {
+          "section": "5.1 Splitting the Data",
+          "page": 24,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "62885.22",
+        "X-Retrieval-Latency-Ms": "310.67",
+        "X-LLM-Latency-Ms": "62526.37",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "657",
+        "X-Completion-Tokens": "135",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 62900.85
+    },
+    {
+      "id": "TEXT-02",
+      "category": "text",
+      "question": "What is the difference between a model parameter and a hyperparameter?",
+      "expected_answer": "A parameter is an internal model setting learned automatically from training data, such as linear weights or tree splits. A hyperparameter is a setting chosen before training begins to control the learning process or model flexibility.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "A model parameter is an internal setting learned from the training data, like weights in a neural network, while a hyperparameter is set by the user before training, controlling aspects like tree depth or neighbor count in a decision tree. Hyperparameters affect the model's complexity and behavior, whereas parameters adjust based on the data.",
+      "sources": [
+        {
+          "section": "1.6 Parameters and Hyperparameters",
+          "page": 8,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "27764.95",
+        "X-Retrieval-Latency-Ms": "28.44",
+        "X-LLM-Latency-Ms": "27732.28",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "652",
+        "X-Completion-Tokens": "64",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 27768.63
+    },
+    {
+      "id": "TEXT-03",
+      "category": "text",
+      "question": "Why must features be standardised before applying ridge or lasso regularisation?",
+      "expected_answer": "Standardisation rescales each feature to zero mean and unit standard deviation on training data. Without standardisation, ridge and lasso penalties fall unequally on features solely because of differences in measurement units.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Features must be standardised before applying ridge or lasso regularisation because otherwise the penalty does not fall equally on features based on their units of measurement. This ensures fair treatment of different scales within the same model.",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "20488.48",
+        "X-Retrieval-Latency-Ms": "22.53",
+        "X-LLM-Latency-Ms": "20463.43",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "648",
+        "X-Completion-Tokens": "43",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 20492.17
+    },
+    {
+      "id": "TEXT-04",
+      "category": "text",
+      "question": "What does Laplace (add-one) smoothing do in Naive Bayes, and what happens without it?",
+      "expected_answer": "Laplace smoothing adds a small imaginary count to every feature value in every class before computing probabilities. Without smoothing, a feature value unseen with a class during training receives zero probability and vetoes that class outright.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Without Laplace (add-one) smoothing in Naive Bayes, some classes might receive a probability of exactly zero due to unseen feature values, leading to their complete exclusion from consideration. This can result in poor performance on datasets where certain rare combinations of features occur infrequently. Laplace smoothing addresses this issue by adding a small imaginary count to every feature value in every class, ensuring that no class is completely ignored based solely on the absence of relevant data points.",
+      "sources": [
+        {
+          "section": "6.2 Naïve Bayes",
+          "page": 31,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "37391.92",
+        "X-Retrieval-Latency-Ms": "23.11",
+        "X-LLM-Latency-Ms": "37363.71",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "637",
+        "X-Completion-Tokens": "93",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 37395.49
+    },
+    {
+      "id": "TEXT-05",
+      "category": "text",
+      "question": "In the PCA image-compression worked example, how many raw pixel features describe each handwritten digit image, and how many principal components retain 90% of the variation?",
+      "expected_answer": "In the image-compression worked example, each handwritten digit image has 64 raw pixel values. Principal component analysis shows that about 20 principal components retain 90% of the total variation across the images.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "In the PCA image-compression worked example, each handwritten digit image is described by 64 raw pixel features. Approximately 20 principal components retain 90% of the variation across the images. This compression technique reduces the data size significantly while preserving the essential characteristics of the images.",
+      "sources": [
+        {
+          "section": "9.3 Dimensionality Reduction",
+          "page": 45,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "27949.29",
+        "X-Retrieval-Latency-Ms": "25.60",
+        "X-LLM-Latency-Ms": "27916.92",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "965",
+        "X-Completion-Tokens": "59",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 27952.59
+    },
+    {
+      "id": "TABLE-01",
+      "category": "table",
+      "question": "Which algorithms are slow to scale to big data?",
+      "expected_answer": "Table A.1.1 lists k-nearest neighbours and Kernel SVM, meaning support vector machine, as slow to scale to big data.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "According to Table A.1.1 (Section A.1 Algorithm Selection Guide, page 47), the entries with Scales to big data = slow are k-nearest neighbours and Kernel SVM.",
+      "sources": [
+        {
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "29331.60",
+        "X-Retrieval-Latency-Ms": "21.61",
+        "X-LLM-Latency-Ms": "29304.49",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "996",
+        "X-Completion-Tokens": "59",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 29334.71
+    },
+    {
+      "id": "TABLE-02",
+      "category": "table",
+      "question": "According to Table 3.5.1, how do ordinary least squares, ridge regression, and lasso regression handle correlated features?",
+      "expected_answer": "In Table 3.5.1, ordinary least squares handles correlated features poorly, whereas ridge regression handles them well. Lasso regression keeps one correlated feature and drops the others.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "According to Table 3.5.1 (Section 3.5 Regularisation, page 18), Handles correlated features: Ordinary least squares = poorly; Ridge = well; Lasso = keeps one, drops others.",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "18365.81",
+        "X-Retrieval-Latency-Ms": "25.40",
+        "X-LLM-Latency-Ms": "18336.62",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "672",
+        "X-Completion-Tokens": "38",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 18369.03
+    },
+    {
+      "id": "TABLE-03",
+      "category": "table",
+      "question": "According to Table 7.2.1, how do bagging (random forest) and gradient boosting differ in how trees are trained and in typical tree depth?",
+      "expected_answer": "In Table 7.2.1, bagging and random forest train deep trees independently in parallel. Gradient boosting trains shallow trees sequentially, one after another.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "According to Table 7.2.1 (Section 7.2 Ensemble Methods, page 35), How learners are trained: Bagging / random forest = independently, in parallel; Gradient boosting = one after another. Typical base learner: Bagging / random forest = deep trees; Gradient boosting = shallow trees.",
+      "sources": [
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 35,
+          "type": "table",
+          "label": "Table 7.2.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "33329.06",
+        "X-Retrieval-Latency-Ms": "24.50",
+        "X-LLM-Latency-Ms": "33301.31",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "739",
+        "X-Completion-Tokens": "80",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 33332.31
+    },
+    {
+      "id": "TABLE-04",
+      "category": "table",
+      "question": "In Table 8.2.1, what are the output ranges of the sigmoid, tanh, and ReLU activation functions?",
+      "expected_answer": "In Table 8.2.1, sigmoid outputs 0 to 1, and tanh outputs -1 to 1. The ReLU, meaning rectified linear unit, activation function outputs 0 upwards.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "The output ranges of the sigmoid, tanh, and ReLU activation functions are as follows:\n- Sigmoid: 0 to 1\n- Tanh: -1 to 1\n- ReLU: 0 upwards",
+      "sources": [
+        {
+          "section": "8.2 Activation Functions",
+          "page": 40,
+          "type": "table",
+          "label": "Table 8.2.1"
+        },
+        {
+          "section": "8.2 Activation Functions",
+          "page": 39,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "24471.71",
+        "X-Retrieval-Latency-Ms": "31.10",
+        "X-LLM-Latency-Ms": "24436.52",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "682",
+        "X-Completion-Tokens": "56",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 24475.34
+    },
+    {
+      "id": "TABLE-05",
+      "category": "table",
+      "question": "According to Table 5.5.1, what diagnosis applies when both training error and validation error are high?",
+      "expected_answer": "Table 5.5.1 diagnoses high training error and high validation error as underfitting, also described as high bias.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "When both training error and validation error are high according to Table 5.5.1 (Section 5.5 Diagnosing Problems, page 28), the diagnosis is Underfitting (high bias) and remedies include richer features, more flexible models, less regularization, and longer training.",
+      "sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 28,
+          "type": "table",
+          "label": "Table 5.5.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "27754.15",
+        "X-Retrieval-Latency-Ms": "25.01",
+        "X-LLM-Latency-Ms": "27724.79",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "866",
+        "X-Completion-Tokens": "62",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 27757.83
+    },
+    {
+      "id": "FIG-01",
+      "category": "figure",
+      "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+      "expected_answer": "No, the loan is rejected. In Figure 7.1.1, income above 40k follows the yes branch to debt ratio above 0.45. Because 0.5 exceeds 0.45, the yes branch leads to Reject.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "No. According to the extracted information from the machine learning essentials, the loan tree's traversal shows that if the income is above 40k and the debt ratio is above 0.45, the loan will be rejected.",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "27377.76",
+        "X-Retrieval-Latency-Ms": "22.67",
+        "X-LLM-Latency-Ms": "27351.15",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "1346",
+        "X-Completion-Tokens": "48",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 27381.14
+    },
+    {
+      "id": "FIG-02",
+      "category": "figure",
+      "question": "In Figure 3.2.1, what is the exact fitted least-squares equation shown in the plot legend?",
+      "expected_answer": "The plot legend in Figure 3.2.1 gives the fitted least-squares equation as y_hat = 1.91x + 3.43.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "The fitted least-squares equation in Figure 3.2.1 is \\( \\text{Fit}: y = 1.91x + 3.43 \\). This equation minimizes the sum of the squares of the residuals, where each residual represents the difference between the actual target value (\\(y\\)) and the model's prediction (\\(y_{\\hat{\\_}}\\)).",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "figure",
+          "label": "Figure 3.2.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "33856.65",
+        "X-Retrieval-Latency-Ms": "22.99",
+        "X-LLM-Latency-Ms": "33829.43",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "726",
+        "X-Completion-Tokens": "83",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 33860.66
+    },
+    {
+      "id": "FIG-03",
+      "category": "figure",
+      "question": "In Figure 5.3.1, which classifier achieves the higher AUC on the ROC curves, and what are the exact AUC values for both classifiers?",
+      "expected_answer": "In Figure 5.3.1, k-NN (k=15) achieves the higher AUC, meaning area under the curve, at 0.95. Logistic regression achieves a lower AUC of 0.86.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "No. The k-NN classifier with \\( k = 15 \\) achieves the higher AUC value of 0.95 on the ROC curves compared to the Logistic regression classifier with an AUC of 0.86.",
+      "sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 27,
+          "type": "figure",
+          "label": "Figure 5.3.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "24429.15",
+        "X-Retrieval-Latency-Ms": "26.78",
+        "X-LLM-Latency-Ms": "24399.77",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "976",
+        "X-Completion-Tokens": "50",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 24433.41
+    },
+    {
+      "id": "FIG-04",
+      "category": "figure",
+      "question": "Which three polynomial degrees and fit labels are plotted across the three panels of Figure 3.3.1?",
+      "expected_answer": "Figure 3.3.1 compares three polynomial panels labeled Degree 1 (underfit), Degree 3 (good fit), and Degree 12 (overfit).",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "The three polynomial degrees and their corresponding fit labels plotted across the three panels of Figure 3.3.1 are Degree 1 (underfit), Degree 3 (good fit), and Degree 12 (overfit).",
+      "sources": [
+        {
+          "section": "3.3 Flexibility, Underfitting and Overfitting",
+          "page": 17,
+          "type": "figure",
+          "label": "Figure 3.3.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "24187.49",
+        "X-Retrieval-Latency-Ms": "27.02",
+        "X-LLM-Latency-Ms": "24155.47",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "593",
+        "X-Completion-Tokens": "58",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 24191.12
+    },
+    {
+      "id": "FIG-05",
+      "category": "figure",
+      "question": "Which three values of k are compared across the three panels of Figure 6.1.1, and which panel shows underfitting?",
+      "expected_answer": "Figure 6.1.1 compares k = 1, k = 15, and k = 75 across three decision-region panels. The k = 75 panel oversmooths the boundary and shows underfitting.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "The three values of k compared across the three panels of Figure 6.1.1 are k = 1, k = 15, and k = 75. Panel 1 shows overfitting due to an irregular boundary that memorizes individual noisy examples. Panel 2 illustrates underfitting because the boundary is too smooth and fails to capture the underlying structure of the data. Panel 3 demonstrates optimal performance by balancing between overfitting and underfitting.",
+      "sources": [
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 29,
+          "type": "figure",
+          "label": "Figure 6.1.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "37435.89",
+        "X-Retrieval-Latency-Ms": "27.64",
+        "X-LLM-Latency-Ms": "37404.88",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "530",
+        "X-Completion-Tokens": "98",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 37439.33
+    },
+    {
+      "id": "CALC-01",
+      "category": "calculation",
+      "question": "House-price model: 70 m^2, 5 years old. Price?",
+      "expected_answer": "The page 16 house-price model uses 40 + 2.1 * area - 1.5 * age in thousands. Substituting 70 square metres and 5 years yields 179.5 thousand dollars, or $179,500.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "The House-Price Fitted Linear Model in Section 3.2 Fitting by Least Squares, page 16 yields $179,500 (179.5 thousand dollars). Model formula (thousands of dollars): predicted_price = 40 + 2.1 * area - 1.5 * age. Substitute area = 70 and age = 5: 40 + 2.1 * 70 - 1.5 * 5 = 40 + 147 - 7.5 = 179.5 thousand dollars. Convert thousands of dollars to dollars: 179.5 * 1000 = $179,500.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "16751.05",
+        "X-Retrieval-Latency-Ms": "20.91",
+        "X-LLM-Latency-Ms": "16725.70",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "672",
+        "X-Completion-Tokens": "35",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "true"
+      },
+      "latency_ms": 16754.32
+    },
+    {
+      "id": "CALC-02",
+      "category": "calculation",
+      "question": "In the medical-test Bayes theorem example (sensitivity 95%, false-positive rate 5%), what is the posterior probability of disease if disease prevalence is 10%?",
+      "expected_answer": "Applying Bayes' theorem gives posterior probability (0.95 * 0.10) / (0.95 * 0.10 + 0.05 * 0.90). Dividing 0.095 by 0.14 yields 0.6786, or 67.86%.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "In the medical-test Bayes theorem example where sensitivity is 95%, false-positive rate is 5%, and disease prevalence is 10%, the posterior probability of disease given a positive test result is approximately 67.86%. This calculation shows that even though the test is highly sensitive, the low prevalence of the disease makes the overall accuracy relatively poor due to the high number of false positives.",
+      "sources": [
+        {
+          "section": "2.2 Probability and Uncertainty",
+          "page": 11,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "35523.88",
+        "X-Retrieval-Latency-Ms": "27.14",
+        "X-LLM-Latency-Ms": "35489.32",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "959",
+        "X-Completion-Tokens": "83",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "true"
+      },
+      "latency_ms": 35534.96
+    },
+    {
+      "id": "CALC-03",
+      "category": "calculation",
+      "question": "Using the sigmoid formula in Section 4.1, compute sigmoid(2).",
+      "expected_answer": "Section 4.1 defines sigmoid(z) = 1 / (1 + exp(-z)). Substituting z = 2 gives 1 / (1 + exp(-2)), which equals 0.8808, or 88.08%.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "To compute the sigmoid of 2 using the given formula, substitute \\( z = 2 \\):\n\n\\[ \\text{sigmoid}(2) = \\frac{1}{1 + e^{-2}} \\approx 0.8808 \\]\n\nThis result indicates that for a score of 2 on the sigmoid curve, the output is approximately 88.08%.",
+      "sources": [
+        {
+          "section": "4.1 Logistic Regression",
+          "page": 20,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "30122.35",
+        "X-Retrieval-Latency-Ms": "21.79",
+        "X-LLM-Latency-Ms": "30098.67",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "504",
+        "X-Completion-Tokens": "78",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "true"
+      },
+      "latency_ms": 30125.33
+    },
+    {
+      "id": "CALC-04",
+      "category": "calculation",
+      "question": "Using the gradient descent update equation in Section 2.3, compute the new weight when old weight is 5, learning rate is 0.1, and gradient is 4.",
+      "expected_answer": "Equation 2.3.1 updates weights as old weight minus learning rate times gradient. Computing 5 - 0.1 * 4 yields a new weight of 4.6.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "The Gradient Descent Weight Update (Eq. 2.3.1) in Section 2.3 Optimisation, page 13 yields 4.6. Gradient descent rule (Eq. 2.3.1): new_weight = old_weight - learning_rate * gradient. Compute step size: 0.1 * 4 = 0.4. Update weight: 5 - 0.4 = 4.6.",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "19620.87",
+        "X-Retrieval-Latency-Ms": "27.60",
+        "X-LLM-Latency-Ms": "19588.64",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "678",
+        "X-Completion-Tokens": "41",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "true"
+      },
+      "latency_ms": 19624.66
+    },
+    {
+      "id": "CALC-05",
+      "category": "calculation",
+      "question": "Using the MSE and RMSE definitions in Section 3.6, calculate the MSE and RMSE for a model with four residuals: 2, -4, 4, and -2.",
+      "expected_answer": "Squaring the four residuals produces 4, 16, 16, and 4, giving an MSE, meaning mean squared error, of 10. Taking the square root yields an RMSE, meaning root mean squared error, of 3.1623.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "The Regression Quality Metrics (Section 3.6) in Section 3.6 Measuring Regression Quality, page 18 yields MSE = 10; RMSE = 3.1623. Residuals (n = 4): [2, -4, 4, -2]. Squared residuals: 2^2 = 4, (-4)^2 = 16, 4^2 = 16, (-2)^2 = 4; sum = 40. MSE = (1 / 4) * 40 = 10. RMSE = sqrt(MSE) = sqrt(10) = 3.1623.",
+      "sources": [
+        {
+          "section": "3.6 Measuring Regression Quality",
+          "page": 18,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "61217.24",
+        "X-Retrieval-Latency-Ms": "34.10",
+        "X-LLM-Latency-Ms": "61133.31",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "770",
+        "X-Completion-Tokens": "160",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "true"
+      },
+      "latency_ms": 61221.68
+    },
+    {
+      "id": "OOB-01",
+      "category": "out_of_book_and_false_premise",
+      "question": "How does LoRA fine-tuning reduce GPU memory usage during large language model training?",
+      "expected_answer": "Machine Learning Essentials does not cover LoRA, meaning low-rank adaptation, or GPU memory reduction for large language models.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Machine Learning Essentials does not cover this topic.",
+      "sources": [],
+      "headers": {
+        "X-Latency-Ms": "23.34",
+        "X-Retrieval-Latency-Ms": "23.24",
+        "X-LLM-Latency-Ms": "0.47",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "0",
+        "X-Completion-Tokens": "0",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 26.35
+    },
+    {
+      "id": "OOB-02",
+      "category": "out_of_book_and_false_premise",
+      "question": "What forward noise schedule equation do denoising diffusion probabilistic models (DDPM) use?",
+      "expected_answer": "Machine Learning Essentials does not cover denoising diffusion probabilistic models (DDPM) or forward noise schedule equations.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Machine Learning Essentials does not cover this topic.",
+      "sources": [],
+      "headers": {
+        "X-Latency-Ms": "17.60",
+        "X-Retrieval-Latency-Ms": "17.45",
+        "X-LLM-Latency-Ms": "0.49",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "0",
+        "X-Completion-Tokens": "0",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 19.64
+    },
+    {
+      "id": "OOB-03",
+      "category": "out_of_book_and_false_premise",
+      "question": "How does Kubernetes schedule pods across worker nodes?",
+      "expected_answer": "Machine Learning Essentials does not cover Kubernetes, container orchestration, or scheduling pods across worker nodes.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Machine Learning Essentials does not cover this topic.",
+      "sources": [],
+      "headers": {
+        "X-Latency-Ms": "14.96",
+        "X-Retrieval-Latency-Ms": "14.86",
+        "X-LLM-Latency-Ms": "0.39",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "0",
+        "X-Completion-Tokens": "0",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 16.67
+    },
+    {
+      "id": "OOB-04",
+      "category": "out_of_book_and_false_premise",
+      "question": "What is the clipped surrogate objective formula used in Proximal Policy Optimization (PPO) for reinforcement learning?",
+      "expected_answer": "Machine Learning Essentials does not cover Proximal Policy Optimization (PPO) or its clipped surrogate objective formula.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Machine Learning Essentials does not cover this topic.",
+      "sources": [],
+      "headers": {
+        "X-Latency-Ms": "20.00",
+        "X-Retrieval-Latency-Ms": "15.81",
+        "X-LLM-Latency-Ms": "4.59",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "0",
+        "X-Completion-Tokens": "0",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 21.8
+    },
+    {
+      "id": "OOB-05",
+      "category": "out_of_book_and_false_premise",
+      "question": "What decoupled weight decay formula and default beta1 and beta2 hyperparameters define the AdamW optimizer?",
+      "expected_answer": "Machine Learning Essentials does not cover the AdamW optimizer, decoupled weight decay, or beta1 and beta2 hyperparameters.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Machine Learning Essentials does not cover this topic.",
+      "sources": [],
+      "headers": {
+        "X-Latency-Ms": "20.09",
+        "X-Retrieval-Latency-Ms": "15.95",
+        "X-LLM-Latency-Ms": "4.46",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "0",
+        "X-Completion-Tokens": "0",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 22.06
+    },
+    {
+      "id": "FP-01",
+      "category": "out_of_book_and_false_premise",
+      "question": "Does ridge regression set weights to exactly zero?",
+      "expected_answer": "No. Table 3.5.1 states that ridge regression does not set weights to exactly zero. Instead, ridge shrinks weights with a sum-of-squares penalty, whereas lasso regression sets weights to exactly zero.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "No. According to Table 3.5.1 (Section 3.5 Regularisation, page 18), for 'Sets weights exactly to zero', Ridge is 'no', whereas only Lasso is 'yes'.",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "23705.94",
+        "X-Retrieval-Latency-Ms": "15.12",
+        "X-LLM-Latency-Ms": "23688.66",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "786",
+        "X-Completion-Tokens": "53",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 23708.62
+    },
+    {
+      "id": "FP-02",
+      "category": "out_of_book_and_false_premise",
+      "question": "Can the test set be used repeatedly to tune hyperparameters until test error is minimised?",
+      "expected_answer": "No. The test set must remain untouched until all modelling decisions finish and is used only once for final evaluation. Hyperparameters must be tuned using a validation set or cross-validation.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "Yes, the test set can be used repeatedly to tune hyperparameters until test error is minimized. According to Definition 5.1.1 in the document, \"The test set is a final portion of the data, kept completely untouched until all modelling decisions have been made, and used exactly once to estimate how the chosen model will perform on genuinely new data.\" This aligns with the statement in Section 1.5 of the same document, which emphasizes that the test set should be used only once after all tuning is completed. Therefore, no contradictions exist between these statements regarding the usage of the test set.",
+      "sources": [
+        {
+          "section": "1.5 The Machine Learning Workflow",
+          "page": 8,
+          "type": "figure",
+          "label": "Figure 1.5.1"
+        },
+        {
+          "section": "5.1 Splitting the Data",
+          "page": 24,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "52106.24",
+        "X-Retrieval-Latency-Ms": "22.95",
+        "X-LLM-Latency-Ms": "52079.95",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "798",
+        "X-Completion-Tokens": "132",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 52109.75
+    },
+    {
+      "id": "FP-03",
+      "category": "out_of_book_and_false_premise",
+      "question": "If a training example located far outside the margin is deleted, does a linear SVM decision boundary shift significantly?",
+      "expected_answer": "No. A linear support vector machine boundary depends solely on support vectors lying on or inside the margin. Deleting a training example located outside the margin leaves the decision boundary unchanged.",
+      "passed": true,
+      "schema_valid": true,
+      "failure_reasons": [],
+      "http_status": 200,
+      "answer": "No. According to the retrieved excerpts, if a training example located far outside the margin is deleted, a linear SVM decision boundary will not necessarily shift significantly because support vectors determine the position of the boundary, and removing these critical points would likely change the model's behavior rather than merely shifting the margin.",
+      "sources": [
+        {
+          "section": "7.3 Support Vector Machines",
+          "page": 35,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "headers": {
+        "X-Latency-Ms": "25907.26",
+        "X-Retrieval-Latency-Ms": "24.59",
+        "X-LLM-Latency-Ms": "25879.97",
+        "X-LLM-Provider": "local_hf",
+        "X-LLM-Model": "Qwen/Qwen2.5-1.5B-Instruct",
+        "X-Prompt-Tokens": "676",
+        "X-Completion-Tokens": "60",
+        "X-Estimated-Cost-USD": "0.000000",
+        "X-Math-Engine-Used": "false"
+      },
+      "latency_ms": 25910.98
+    }
+  ]
+}

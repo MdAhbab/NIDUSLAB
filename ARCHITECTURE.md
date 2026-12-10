@@ -1,61 +1,117 @@
-# System Architecture
+# System architecture
 
-This document explains how the service transforms `Machine_Learning_Essentials.pdf` (48 pages) into structured retrieval units and grounded answers.
+This service converts `Machine_Learning_Essentials.pdf` (48 pages) into indexed retrieval chunks and grounded API responses. The architecture is split into two stages: offline ingestion and online inference. Offline scripts parse text and formulas alongside tables and vector graphics into local indexes. At runtime, the FastAPI service validates questions, executes deterministic verification checks, and generates cited answers.
 
-## End-to-End Pipeline
+## System pipeline diagram
 
 ```mermaid
-flowchart LR
-    PDF["Machine_Learning_Essentials.pdf (48 pages)"] --> EXT["Text and Formula Extractor (app/extractor.py)"]
-    PDF --> VIS["Table and Figure Pipeline (app/visuals.py)"]
-    EXT --> PAGES["data/extracted_pages.json (48 pages, 29 formulas, 10 worked examples)"]
-    VIS --> TABS["data/tables.json + data/tables/*.png (15 tables)"]
-    VIS --> FIGS["data/figure_descriptions.json + data/figures/*.png (18 figures)"]
-    PAGES --> CHUNK["Structure-Aware Chunker (app/chunker.py)"]
-    TABS --> CHUNK
-    FIGS --> CHUNK
-    CHUNK --> CHUNKS["data/chunks.json (228 atomic and prose chunks)"]
-    CHUNKS --> DENSE["FAISS IndexFlatIP (BAAI/bge-small-en-v1.5)"]
-    CHUNKS --> LEX["BM25Okapi Lexical Index"]
-    Q["POST /ask JSON Question"] --> API["FastAPI Service (app/main.py)"]
-    API --> RET["Hybrid Retriever with RRF (app/retriever.py)"]
+flowchart TD
+    subgraph OFFLINE["Offline Ingestion Pipeline"]
+        PDF["Machine_Learning_Essentials.pdf (48 pages)"]
+        EXT["Text and formula parser (app/extractor.py)"]
+        VIS["Table and figure parser (app/visuals.py)"]
+        PAGES["48 pages: text, 50 definitions, 29 formulas, 10 worked examples (data/extracted_pages.json)"]
+        TABS["15 booktabs tables (data/tables.json and data/tables/*.png)"]
+        FIGS["18 vector-drawn figures (data/figure_descriptions.json and data/figures/*.png)"]
+        CHUNK["Boundary-safe chunker: 228 chunks (app/chunker.py)"]
+        DENSE["FAISS dense index: BAAI/bge-small-en-v1.5 (data/index/)"]
+        BM25["BM25Okapi lexical index (data/index/)"]
+
+        PDF --> EXT
+        PDF --> VIS
+        EXT --> PAGES
+        VIS --> TABS
+        VIS --> FIGS
+        PAGES --> CHUNK
+        TABS --> CHUNK
+        FIGS --> CHUNK
+        CHUNK --> DENSE
+        CHUNK --> BM25
+    end
+
+    subgraph ONLINE["Online Inference Pipeline"]
+        REQ["POST /ask JSON request"]
+        VAL["Pydantic validation (app/main.py)"]
+        RET["Hybrid retrieval with RRF (app/retriever.py)"]
+        GATE["Out-of-book identifier and score floor gate (app/synthesizer.py)"]
+        MATH["Deterministic AST math engine (app/math_engine.py)"]
+        STRUCT["Structured table and figure verifier (app/structured_grounding.py)"]
+        SYNTH["Grounded LLM synthesis (app/llm.py and app/synthesizer.py)"]
+        OUT["Cited answer, abstention, style filter, and telemetry headers"]
+
+        REQ --> VAL
+        VAL --> RET
+        RET --> GATE
+        GATE -->|Out of scope| OUT
+        GATE -->|In scope| MATH
+        GATE -->|In scope| STRUCT
+        MATH --> SYNTH
+        STRUCT --> SYNTH
+        SYNTH --> OUT
+    end
+
     DENSE --> RET
-    LEX --> RET
-    RET --> MATH["AST Math Engine (app/math_engine.py)"]
-    RET --> SYNTH["Grounded Synthesizer (app/synthesizer.py)"]
-    MATH --> SYNTH
-    SYNTH --> LLM["Configurable LLM Provider (app/llm.py)"]
-    LLM --> SYNTH
-    SYNTH --> RESP["JSON Answer + Exact Sources + Telemetry Headers"]
+    BM25 --> RET
 ```
 
-## Stage 1: Offline PDF Extraction and Asset Generation
+## Offline ingestion pipeline
 
-1. **Text, Hierarchy, and Formula Extraction (`app/extractor.py`)**
-   PyMuPDF (`fitz`) parses font sizes, font families, and bounding boxes across all 48 PDF pages. A parallel `pdfplumber` pass cross-checks spacing, minus signs, and superscripts (`m^2`, `R^2`, `e^(-z)`). Running headers (`y1 <= 42 pt`) and footers (`y0 >= 680 pt`) are stripped so printed book page numbers (`1` to `44`) never leak into retrieval chunks. Every record stores the exact 1-based PDF page index (`1` to `48`). Callout boxes (`Definition`, `Key Idea`, and all 10 `Worked Example` entries) stay merged as indivisible blocks.
+### Text and formula extraction
 
-2. **Table Reconstruction (`app/visuals.py`)**
-   All 15 tables use LaTeX `booktabs` formatting without vertical grid lines. Coordinate-guided extraction locates each `Table X.Y.Z.` caption, detects horizontal `toprule`, `midrule`, and `bottomrule` rules, derives header column x-intervals, clusters body rows vertically, and rejoins soft line-wrap hyphens. Each table is stored as both GitHub-Flavored Markdown and structured JSON (`columns`, `rows`, `raw_grid`) alongside a 300-DPI PNG preview in `data/tables/`. Section attribution resolves through the `<Chapter>.<Section>` label prefix so top-of-page LaTeX floats keep exact section provenance.
+The extractor in `app/extractor.py` reads layout metadata across all 48 PDF pages. PyMuPDF (`fitz`) reads font sizes and families together with fill colors and bounding boxes. A parallel `pdfplumber` pass checks token spacing alongside minus signs and superscripts such as `m^2` and `e^(-z)`.
 
-3. **Vector-Drawn Figure Pipeline (`app/visuals.py`)**
-   All 18 figures are drawn directly as PDF vector paths rather than embedded raster images. Vertical bounding logic isolates multi-figure pages (pages 27 and 39) and mixed figure-table pages (pages 13, 18, 25, and 36). Each figure region and caption is rasterized at 300 DPI into `data/figures/`. Verified factual descriptions preserve every node, branch condition, threshold, axis label, legend entry, and leaf outcome inside `data/figure_descriptions.json`, allowing evaluators to run the complete service without a runtime vision API key.
+Layout filters drop running headers (`y1 <= 42 pt`) and footers (`y0 >= 680 pt`). Stripping margins keeps printed book page numbers (`1` to `44`) out of indexed text. Every extracted record has a 1-based PDF page index from `1` to `48`. Callout boxes are kept intact as single blocks. The file `data/extracted_pages.json` has `50` definitions and `5` key ideas; it also stores `29` formulas and `10` worked examples.
 
-## Stage 2: Structure-Aware Chunking and Hybrid Indexing
+### Table and vector-drawn figure extraction
 
-1. **Chunking Policy (`app/chunker.py`)**
-   The chunker enforces strict single-page and single-section boundaries for all 228 chunks (`166` text, `15` table, `18` figure, `29` formula). Tables, figures, formulas, and worked examples are emitted as atomic chunks regardless of character length and are never split. Table chunks pair the Markdown grid with explicit row-column key-value sentences so both semantic embeddings and lexical queries match cell intersections. Prose blocks target `600` characters (hard ceiling `950` characters) with `120` characters of trailing sentence overlap applied only inside the same `(page, section)`.
+The visual pipeline in `app/visuals.py` parses all `15` tables and crops all `18` figures. Table extraction uses coordinate-guided parsing of `booktabs`, meaning horizontal table rules without vertical cell borders. It also has cross-tab header logic for `Table 5.3.1`. Rule detection locates horizontal lines below each bold caption and derives column x-intervals from whitespace gutters. Body lines are clustered vertically into logical rows while rejoining soft hyphenation wraps. Each table record has Markdown text plus structured JSON (`columns`, `rows`, `raw_grid`) in `data/tables.json`. A 300-DPI PNG preview is saved under `data/tables/*.png`. Section provenance resolves from the `<Chapter>.<Section>` label prefix so top-of-page LaTeX floats keep exact attribution.
 
-2. **Hybrid Retrieval (`app/retriever.py`)**
-   Dense retrieval encodes chunks with `BAAI/bge-small-en-v1.5` into L2-normalized vectors indexed by `faiss.IndexFlatIP`, meaning an exact inner-product vector index. Lexical retrieval uses `BM25Okapi`, meaning a term-frequency ranking model, with a domain tokenizer preserving dotted labels (`Table A.1.1`, `Figure 7.1.1`), hyphenated aliases (`k-nn` and `knn`), decimals (`0.45`, `0.5`), and exponents (`m^2`, `r^2`). Results merge via Reciprocal Rank Fusion (RRF), meaning a rank-aggregation formula summing `1 / (60 + rank)` across dense and lexical lists, plus a deterministic boost for explicit label matches.
+All `18` textbook figures are vector drawings instead of embedded raster images. Vertical bounding logic isolates multi-figure pages (`27`, `39`) and mixed figure-table pages (`13`, `18`, `25`, `36`). Each figure and caption is rendered at 300 DPI into `data/figures/*.png`. The file `data/figure_descriptions.json` stores extracted graphic labels and committed factual descriptions. It also has structured graph and curve metadata so the service runs without a runtime vision API key.
 
-## Stage 3: Deterministic Math and Grounded Synthesis
+### Boundary-safe chunking and hybrid indexing
 
-1. **Python Math Engine (`app/math_engine.py`)**
-   Numerical questions trigger grounded formula detection against retrieved chunks only. Expressions are parsed into an abstract syntax tree (AST), meaning a tree representation of parsed source expressions, and evaluated without calling Python `eval()`. Only numeric literals, arithmetic operators, bound extracted variables, and whitelisted `math` functions are permitted. Symbolic cross-checks use `sympy`. For novel book calculations, the language model supplies only a JSON formula specification while Python performs all arithmetic.
+The chunker in `app/chunker.py` emits `228` chunks: `166` text, `15` table, `18` figure, and `29` formula records. Frontmatter dot-leader tables of contents are filtered out before indexing. Prose packing targets `600` characters and has a `950`-character ceiling. Multi-chunk sections retain up to `120` characters of trailing sentence overlap strictly within one `(page, section)` pair. Text blocks do not merge across page breaks or section headings. Tables and figures are atomic, meaning single indivisible retrieval units; formulas and worked examples follow the same rule. Table chunks pair each Markdown grid with row-column key-value verbalizations for lexical and semantic search.
 
-2. **Grounded Synthesis and Provider Abstraction (`app/synthesizer.py`, `app/llm.py`)**
-   The provider client resolves `LLM_PROVIDER` across `gemini`, `groq`, `ollama`, and `local_hf` (`Qwen/Qwen2.5-1.5B-Instruct`), defaulting in `auto` mode to configured API keys before falling back to local inference. Out-of-book queries fail grounding checks and return an explicit refusal with `"sources": []`. Questions built on false premises receive direct factual corrections backed by retrieved chunks. All outputs pass through a style filter enforcing third-person prose and zero em-dashes.
+The indexer in `app/retriever.py` encodes all `228` chunks with `BAAI/bge-small-en-v1.5` into 384-dimensional L2-normalized vectors. Dense vectors are stored in `faiss.IndexFlatIP`, meaning an exact inner-product vector index, under `data/index/`. Lexical indexing uses `BM25Okapi`, meaning a term-frequency ranking model, with a domain tokenizer. That tokenizer preserves dotted labels (`Table A.1.1`) and hyphenated aliases (`k-nn`, `knn`). It also retains decimals alongside British-American spelling variants and exponents (`m^2`, `r^2`).
 
-## Stage 4: FastAPI Service and Web Interface
+## Online inference pipeline
 
-`app/main.py` serves `POST /ask` with strict Pydantic validation (HTTP 422 on empty or whitespace inputs), clean timeout and provider error mapping (HTTP 504, 502, and 503), and telemetry headers (`X-Latency-Ms`, `X-LLM-Provider`, `X-Prompt-Tokens`, `X-Completion-Tokens`, `X-Estimated-Cost-USD`, `X-Math-Engine-Used`) that leave the `/ask` JSON schema unchanged. `GET /health` reports readiness and cumulative metrics, `GET /api/visuals/{label}` serves cropped figure and table assets, and `GET /` renders an accessible web console.
+### Request validation and API service
+
+The FastAPI service in `app/main.py` handles `POST /ask` with strict Pydantic validation. Empty or whitespace-only questions fail with HTTP `422`; inputs over `2000` characters return the same code. Upstream model timeouts return HTTP `504`, and provider request failures return HTTP `502`. Missing indexes or unreadable PDFs return HTTP `503`, as does incomplete provider configuration.
+
+The endpoint `GET /health` reports PDF readability and index status alongside cumulative query metrics. Lookups at `GET /api/visuals/{label}` serve structured table or figure previews, and `GET /` loads the web console. Successful `POST /ask` responses preserve the strict JSON body while attaching `X-*` telemetry headers. These headers report latency splits and active provider identity. They also include token counts alongside estimated USD cost and math engine usage. Structured JSON logs redact API keys and bearer tokens before emission.
+
+### Hybrid retrieval and ranking
+
+Online search in `app/retriever.py` queries both the `FAISS` dense index and the in-memory `BM25Okapi` index. Dense retrieval prepends the BGE query instruction prefix before fetching at least `24` candidates from each index. Candidate lists merge via RRF, meaning Reciprocal Rank Fusion summing `1 / (60 + rank)`. The retriever returns the top `6` ranked chunks by default.
+
+There are three deterministic score adjustments on the fused ranking. Exact table or figure label matches receive a `+0.15` boost. Query cues for a table or figure add `+0.008` to matching chunks; formula cues apply the same boost. End-of-chapter `Exercises` sections incur a `-0.018` penalty unless the query asks for exercises.
+
+### Out-of-scope gating and deterministic verification
+
+Before calling a language model, `app/synthesizer.py` runs two abstention gates. First, the score floor gate rejects queries when populated scores satisfy `dense < 0.42` and `bm25 < 2.0`. Second, the identifier gate checks out-of-book patterns against `IN_BOOK_ABBREV_ALLOWLIST` and the full indexed corpus. It flags ungrounded mixed-case names and uppercase acronyms alongside alphanumeric tokens and Title-Case method phrases. Either gate skips generation and returns the standard refusal with `"sources": []`.
+
+In-scope numerical queries enter `app/math_engine.py` for grounded formula execution. Expressions parse into an AST, meaning abstract syntax tree, and run whitelisted math operations without `eval()`. Symbolic verification with `sympy` cross-checks every evaluated mathematical expression. Ten grounded detectors handle recurring textbook formula families. Detectors cover house price and gradient descent; others compute Bayes posterior plus softmax and sigmoid or odds. Remaining detectors compute confusion metrics and distances; others handle impurity plus univariate or residual equations and vector `MSE`/`RMSE`/`MAE`. For other textbook calculations, a guarded fallback reads a JSON formula specification while Python performs all arithmetic.
+
+Non-calculation queries invoke `app/structured_grounding.py` for deterministic table and figure verification. Table grounding runs relational multi-column projection and scopes lookups to explicit table labels when named. Figure grounding traverses decision-tree graphs from root to leaf and compares plotted curve metrics (`auc` and `peak_value`).
+
+### Grounded synthesis and citation validation
+
+The provider client in `app/llm.py` abstracts four language model backends behind one interface. The default provider selection mode is set to `auto`. Resolution checks `gemini` and `groq` plus local `ollama` before falling back to `local_hf` running `Qwen/Qwen2.5-1.5B-Instruct`. Synthesis prompts in `app/synthesizer.py` enforce excerpt grounding and false-premise rules. When a premise contradicts textbook tables or rules, the prompt requires an answer opening with `"No."`.
+
+Local inference compacts duplicate Markdown pipe tables and focuses context on labeled or highest-ranked chunks. If `local_hf` refuses at high retrieval relevance (`dense >= 0.68`, `bm25 >= 15.0`), the synthesizer executes a contradiction-aware retry. Post-generation checks verify that model text retains computed math results and structured lookup facts. When model prose omits or alters verified values, deterministic summaries replace the drifted output. Citation assembly deduplicates exact `SourceItem` entries by `(section, page, type, label)` using retrieved chunks only. A final style filter enforces third-person objective prose without personal pronouns or em-dashes and removes filler openers.
+
+## Module boundaries
+
+| Module | Stage | Primary responsibility | Primary outputs |
+| :---- | :---- | :---- | :---- |
+| `app/extractor.py` | Offline | Parse PDF layout plus callouts and 29 formulas | `data/extracted_pages.json` |
+| `app/visuals.py` | Offline | Extract 15 tables and crop 18 vector figures | `data/tables.json`, `data/figure_descriptions.json`, PNG crops |
+| `app/chunker.py` | Offline | Emit 228 boundary-safe atomic and prose chunks | `data/chunks.json` |
+| `app/retriever.py` | Both | Build and search FAISS dense and BM25Okapi indexes | `data/index/`, top-6 `RetrievedChunk` list |
+| `app/math_engine.py` | Online | Evaluate grounded book formulas via AST and `sympy` | `MathComputation` steps and results |
+| `app/structured_grounding.py` | Online | Project relational tables and verify figure graphs | `StructuredEvidence` blocks and checks |
+| `app/llm.py` | Online | Route prompts across cloud APIs and `local_hf` | `LLMGeneration` text and token usage |
+| `app/synthesizer.py` | Online | Gate scope, synthesize answers, validate citations, filter style | `SynthesisResult` (`AskResponse`, `SynthesisMetrics`) |
+| `app/main.py` | Online | Validate HTTP requests, serve visuals, emit telemetry headers | `/ask`, `/health`, `/api/visuals/{label}`, `/` |

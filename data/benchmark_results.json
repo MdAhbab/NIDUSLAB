@@ -1,0 +1,578 @@
+{
+  "total_cases": 24,
+  "passed_cases": 21,
+  "accuracy_pct": 87.5,
+  "category_stats": {
+    "text": {
+      "passed": 4,
+      "total": 5
+    },
+    "table": {
+      "passed": 4,
+      "total": 5
+    },
+    "figure": {
+      "passed": 4,
+      "total": 5
+    },
+    "calculation": {
+      "passed": 5,
+      "total": 5
+    },
+    "out_of_book_and_false_premise": {
+      "passed": 4,
+      "total": 4
+    }
+  },
+  "results": [
+    {
+      "case_id": "T1",
+      "category": "text",
+      "question": "What is data leakage, and why does scaling features before splitting data cause it?",
+      "expected_summary": "Data leakage occurs when information unavailable at prediction time enters training, such as fitting scalers on validation or test examples.",
+      "passed": true,
+      "failures": [],
+      "answer": "Data leakage refers to the situation where information that should not be present during training leaks into the model's learning process, leading to overfitting and inflated performance estimates. Scaling features before splitting the data can lead to data leakage because this step involves fitting the model on the entire dataset, including potentially sensitive information about the validation or test sets. This practice undermines the reliability of the model's predictions, making it unreliable for evaluating true performance.",
+      "sources": [
+        {
+          "section": "5.1 Splitting the Data",
+          "page": 24,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "latency_ms": 43207.46,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 450,
+      "completion_tokens": 87
+    },
+    {
+      "case_id": "T2",
+      "category": "text",
+      "question": "What is the difference between a model parameter and a hyperparameter?",
+      "expected_summary": "Parameters are learned from training data during fitting, whereas hyperparameters are chosen before training begins.",
+      "passed": true,
+      "failures": [],
+      "answer": "The difference between a model parameter and a hyperparameter lies in their nature and purpose within machine learning models. Model parameters, like the weights in a neural network or the coefficients in a regression model, are learned during the training phase based on the input data. They represent the internal state of the model that adjusts to minimize error. On the other hand, hyperparameters, such as the number of layers in a deep learning architecture or the regularization strength, are set by the user before training and control aspects beyond the model's structure, influencing how the model learns and generalizes. Hyperparameters are typically chosen through methods like grid search or random search to optimize performance on unseen data.",
+      "sources": [
+        {
+          "section": "1.6 Parameters and Hyperparameters",
+          "page": 8,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "latency_ms": 55656.84,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 418,
+      "completion_tokens": 135
+    },
+    {
+      "case_id": "T3",
+      "category": "text",
+      "question": "What does Laplace smoothing do in a Naive Bayes classifier?",
+      "expected_summary": "Laplace (add-one) smoothing adds a small imaginary count to every word frequency so unseen words do not produce zero probability.",
+      "passed": true,
+      "failures": [],
+      "answer": "In a Naive Bayes classifier, Laplace smoothing modifies the calculation of conditional probabilities by adding a small constant to all feature values within each class before computing their likelihoods. This technique ensures that no feature value with an absence in the training data receives a probability of zero, thereby preventing it from being completely excluded from classification decisions.",
+      "sources": [
+        {
+          "section": "6.2 Naïve Bayes",
+          "page": 31,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "latency_ms": 27963.94,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 352,
+      "completion_tokens": 67
+    },
+    {
+      "case_id": "T4",
+      "category": "text",
+      "question": "Why must features be standardised before applying ridge or lasso regularisation?",
+      "expected_summary": "Standardisation rescales features to zero mean and unit standard deviation so penalties do not fall unequally due to feature units.",
+      "passed": false,
+      "failures": [
+        "Expected type 'text', got ['table']"
+      ],
+      "answer": "Features must be standardised before applying ridge or lasso regularization because these methods penalize coefficients based on their magnitude relative to each other. Without standardization, the penalty would fall unequally on features due to differences in scale, potentially leading to suboptimal coefficient estimates and reduced model performance. Standardizing ensures that all features contribute equally to the model's complexity, improving the effectiveness of regularization techniques like ridge and lasso.",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        }
+      ],
+      "latency_ms": 35766.34,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 458,
+      "completion_tokens": 86
+    },
+    {
+      "case_id": "T5",
+      "category": "text",
+      "question": "What is dropout in neural network training?",
+      "expected_summary": "Dropout randomly switches off a fraction of units during training to regularise the network and reduce overfitting.",
+      "passed": true,
+      "failures": [],
+      "answer": "In neural network training, dropout is a regularization technique where a fraction of the units within a layer are randomly set to zero during training, preventing them from relying too heavily on any individual neuron. This forces the network to learn robust representations that generalize better to unseen data.",
+      "sources": [
+        {
+          "section": "8.4 Training Networks Well",
+          "page": 41,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "latency_ms": 23470.91,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 439,
+      "completion_tokens": 54
+    },
+    {
+      "case_id": "TB1",
+      "category": "table",
+      "question": "Which algorithms are slow to scale to big data?",
+      "expected_summary": "k-nearest neighbours (k-NN) and Kernel SVM are listed as slow to scale to big data (Table A.1.1, page 47).",
+      "passed": true,
+      "failures": [],
+      "answer": "According to Table A.1.1 (Section A.1 Algorithm Selection Guide, page 47), the entries with Scales to big data = slow are k-nearest neighbours and Kernel SVM.",
+      "sources": [
+        {
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
+        }
+      ],
+      "latency_ms": 19929.21,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 809,
+      "completion_tokens": 36
+    },
+    {
+      "case_id": "TB2",
+      "category": "table",
+      "question": "According to Table 7.2.1, how do bagging and gradient boosting differ in how trees are built?",
+      "expected_summary": "Bagging builds deep trees independently in parallel, whereas gradient boosting builds shallow trees sequentially.",
+      "passed": true,
+      "failures": [],
+      "answer": "Bagging and gradient boosting differ significantly in their approach to building trees. Bagging, also known as random forests, trains multiple decision trees independently and in parallel, reducing variance by averaging predictions. In contrast, gradient boosting sequentially builds weak learners, each focusing on correcting the errors made by previous ones, which can lead to better fitting but at the cost of increased complexity and potential overfitting. Bagging typically results in lower risk of overfitting compared to gradient boosting due to its simpler structure, while gradient boosting often requires more careful tuning of parameters like the number of trees, depth, and learning rate to achieve optimal performance.",
+      "sources": [
+        {
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
+        },
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 35,
+          "type": "table",
+          "label": "Table 7.2.1"
+        }
+      ],
+      "latency_ms": 53513.3,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 820,
+      "completion_tokens": 126
+    },
+    {
+      "case_id": "TB3",
+      "category": "table",
+      "question": "In Table 8.2.1, what are the output ranges of sigmoid, tanh, and ReLU activation functions?",
+      "expected_summary": "Sigmoid outputs (0, 1), tanh outputs (-1, 1), and ReLU outputs [0, infinity).",
+      "passed": false,
+      "failures": [
+        "Missing any expected term from ('(0, 1)', '0, 1', '-1, 1', '(-1, 1)')"
+      ],
+      "answer": "The output ranges of the sigmoid, tanh, and ReLU activation functions as listed in Table 8.2.1 of Machine Learning Essentials are 0 to 1, -1 to 1, and 0 upwards respectively.",
+      "sources": [
+        {
+          "section": "8.2 Activation Functions",
+          "page": 40,
+          "type": "table",
+          "label": "Table 8.2.1"
+        }
+      ],
+      "latency_ms": 22594.66,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 645,
+      "completion_tokens": 49
+    },
+    {
+      "case_id": "TB4",
+      "category": "table",
+      "question": "According to Table 5.5.1, what diagnosis applies when training error is low and validation error is high?",
+      "expected_summary": "Low training error combined with high validation error indicates overfitting (high variance).",
+      "passed": true,
+      "failures": [],
+      "answer": "According to Table 5.5.1 (Section 5.5 Diagnosing Problems, page 28), High (Validation error: High, Diagnosis: Underfitting (high bias)); Low (Validation error: High, Diagnosis: Overfitting (high variance)); Low (Validation error: Low and close, Diagnosis: Good fit).",
+      "sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 28,
+          "type": "table",
+          "label": "Table 5.5.1"
+        }
+      ],
+      "latency_ms": 27112.17,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 766,
+      "completion_tokens": 60
+    },
+    {
+      "case_id": "TB5",
+      "category": "table",
+      "question": "Which distance measure in Table 6.1.1 is typically used for text and embeddings?",
+      "expected_summary": "Cosine distance measures the angle between vectors and is typically used for text and embeddings.",
+      "passed": true,
+      "failures": [],
+      "answer": "The distance measure commonly used for text and embedding datasets, as per Table 6.1.1 in Chapter 6 on k-Nearest Neighbors, is the Cosine similarity. This method calculates the angle between two vectors, which is particularly useful for comparing document embeddings or word embeddings due to its focus on direction rather than magnitude.",
+      "sources": [
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 30,
+          "type": "table",
+          "label": "Table 6.1.1"
+        }
+      ],
+      "latency_ms": 33470.76,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 805,
+      "completion_tokens": 69
+    },
+    {
+      "case_id": "F1",
+      "category": "figure",
+      "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+      "expected_summary": "No, reject. Income above 40k takes the yes branch to Debt ratio above 0.45?, where 0.5 exceeds 0.45 and reaches Reject (Figure 7.1.1, page 33).",
+      "passed": true,
+      "failures": [],
+      "answer": "No, reject. In Figure 7.1.1 (Section 7.1 Decision Trees, page 33), node 'Income above 40k?' evaluates to yes (income is above 40k); then node 'Debt ratio above 0.45?' evaluates to yes because debt ratio 0.5 satisfies 0.5 > 0.45 (True), reaching the Reject leaf.",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "latency_ms": 12798.83,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 1113,
+      "completion_tokens": 6
+    },
+    {
+      "case_id": "F2",
+      "category": "figure",
+      "question": "In Figure 7.1.1, what is the decision if income is not above 40k and the applicant has a guarantor?",
+      "expected_summary": "Approve. The no branch from Income above 40k? leads to Has guarantor?, and the yes branch leads to Approve.",
+      "passed": true,
+      "failures": [],
+      "answer": "The decision outcome is Approve. In Figure 7.1.1 (Section 7.1 Decision Trees, page 33), node 'Income above 40k?' evaluates to no (income is not above 40k); then Has guarantor? Evaluates to yes (has guarantor), reaching the Approve leaf.",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ],
+      "latency_ms": 13226.3,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 1082,
+      "completion_tokens": 5
+    },
+    {
+      "case_id": "F3",
+      "category": "figure",
+      "question": "In Figure 5.3.1, which classifier achieves the higher AUC on the ROC curves and what are both AUC values?",
+      "expected_summary": "k-NN (k=15) achieves the higher AUC at 0.95 compared with 0.86 for logistic regression.",
+      "passed": true,
+      "failures": [],
+      "answer": "The classifier achieving the higher AUC on the ROC curves in Figure 5.3.1 is the k-NN with an AUC value of 0.95. This classifier has a slightly better performance compared to the logistic regression with an AUC of 0.86. Both classifiers perform well but the k-NN outperforms the logistic regression by achieving a higher AUC score.",
+      "sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 27,
+          "type": "figure",
+          "label": "Figure 5.3.1"
+        }
+      ],
+      "latency_ms": 38541.31,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 865,
+      "completion_tokens": 83
+    },
+    {
+      "case_id": "F4",
+      "category": "figure",
+      "question": "How many inputs, hidden layers, hidden units per layer, and outputs are drawn in Figure 8.1.1?",
+      "expected_summary": "Figure 8.1.1 shows 3 inputs, 2 hidden layers of 4 units each, and 2 outputs.",
+      "passed": false,
+      "failures": [
+        "Missing any expected term from ('3 input', 'three input', 'four unit', '4 unit')"
+      ],
+      "answer": "According to Table 8.2.1 (Section 8.2 Activation Functions, page 40), Name: ReLU; Output range: 0 upwards; Typical role and notes: default for hidden layers; fast and simple.",
+      "sources": [
+        {
+          "section": "8.2 Activation Functions",
+          "page": 40,
+          "type": "table",
+          "label": "Table 8.2.1"
+        },
+        {
+          "section": "8.1 From Neurons to Networks",
+          "page": 39,
+          "type": "figure",
+          "label": "Figure 8.1.1"
+        }
+      ],
+      "latency_ms": 9204.54,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 951,
+      "completion_tokens": 6
+    },
+    {
+      "case_id": "F5",
+      "category": "figure",
+      "question": "In Figure 5.5.1, around which epoch does the early stop dashed line occur?",
+      "expected_summary": "The early stop vertical dashed line marks the validation loss minimum around epoch 76.",
+      "passed": true,
+      "failures": [],
+      "answer": "The early stop dashed line in Figure 5.5.1 occurs around epoch 76, where the validation loss reaches its minimum before training loss starts to decline further.",
+      "sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 27,
+          "type": "figure",
+          "label": "Figure 5.5.1"
+        }
+      ],
+      "latency_ms": 21253.21,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 850,
+      "completion_tokens": 36
+    },
+    {
+      "case_id": "C1",
+      "category": "calculation",
+      "question": "House-price model: 70 m^2, 5 years old. Price?",
+      "expected_summary": "$179,500 (179.5 thousand dollars), calculated as 40 + 2.1 * 70 - 1.5 * 5 = 40 + 147 - 7.5 = 179.5 (page 16).",
+      "passed": true,
+      "failures": [],
+      "answer": "The House-Price Fitted Linear Model in Section 3.2 Fitting by Least Squares, page 16 yields $179,500 (179.5 thousand dollars). Model formula (thousands of dollars): predicted_price = 40 + 2.1 * area - 1.5 * age. Substitute area = 70 and age = 5: 40 + 2.1 * 70 - 1.5 * 5 = 40 + 147 - 7.5 = 179.5 thousand dollars. Convert thousands of dollars to dollars: 179.5 * 1000 = $179,500.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "latency_ms": 46708.06,
+      "math_engine_used": "true",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 751,
+      "completion_tokens": 101
+    },
+    {
+      "case_id": "C2",
+      "category": "calculation",
+      "question": "Using the sigmoid formula in section 4.1, compute sigmoid(0).",
+      "expected_summary": "0.5, calculated as 1 / (1 + exp(-0)) = 1 / 2 = 0.5 (Equation 4.1.1, page 20).",
+      "passed": true,
+      "failures": [],
+      "answer": "The Sigmoid Function (Eq. 4.1.1) in Section 4.1 Logistic Regression, page 20 yields 0.5000 (50.00%). Sigmoid function (Eq. 4.1.1): sigmoid(z) = 1 / (1 + exp(-z)). Substitute z = 0: 1 / (1 + exp(-(0))) = 0.5000 (50.00%).",
+      "sources": [
+        {
+          "section": "4.1 Logistic Regression",
+          "page": 20,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "latency_ms": 36221.81,
+      "math_engine_used": "true",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 585,
+      "completion_tokens": 80
+    },
+    {
+      "case_id": "C3",
+      "category": "calculation",
+      "question": "Using the gradient descent update formula, compute the new weight when old weight = 5, learning rate = 0.1, and gradient = 4.",
+      "expected_summary": "4.6, calculated as 5 - 0.1 * 4 = 4.6 (Equation 2.3.1, page 13).",
+      "passed": true,
+      "failures": [],
+      "answer": "The Gradient Descent Weight Update (Eq. 2.3.1) in Section 2.3 Optimisation, page 13 yields 4.6. Gradient descent rule (Eq. 2.3.1): new_weight = old_weight - learning_rate * gradient. Compute step size: 0.1 * 4 = 0.4. Update weight: 5 - 0.4 = 4.6.",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "formula",
+          "label": ""
+        }
+      ],
+      "latency_ms": 19775.79,
+      "math_engine_used": "true",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 647,
+      "completion_tokens": 41
+    },
+    {
+      "case_id": "C4",
+      "category": "calculation",
+      "question": "A fraud detector flags 300 transactions and 95 of them are truly fraudulent out of 100 total frauds. Calculate precision and recall.",
+      "expected_summary": "Precision is 95/300 = 0.3167 (31.67%), and recall is 95/100 = 0.95 (95%) using Table 5.3.2 (page 26).",
+      "passed": true,
+      "failures": [],
+      "answer": "The fraud detector flags 300 transactions, with 95 being fraudulent out of 100 total frauds. Calculating precision yields 31.67% (95/205), while recall comes to 95.00% (95/100). These metrics help assess how well the model identifies genuine cases among flagged transactions.",
+      "sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "text",
+          "label": ""
+        }
+      ],
+      "latency_ms": 37138.43,
+      "math_engine_used": "true",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 790,
+      "completion_tokens": 80
+    },
+    {
+      "case_id": "C5",
+      "category": "calculation",
+      "question": "Using the fitted line y_hat = 1.91x + 3.43 from Figure 3.2.1, what is the predicted value at x = 6?",
+      "expected_summary": "14.89, calculated as 1.91 * 6 + 3.43 = 11.46 + 3.43 = 14.89 (Figure 3.2.1, page 16).",
+      "passed": true,
+      "failures": [],
+      "answer": "Using the fitted line \\( y_{\\text{hat}} = 1.91x + 3.43 \\) from Figure 3.2.1, the predicted value at \\( x = 6 \\) is approximately 14.89.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "figure",
+          "label": "Figure 3.2.1"
+        }
+      ],
+      "latency_ms": 33600.84,
+      "math_engine_used": "true",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 1026,
+      "completion_tokens": 57
+    },
+    {
+      "case_id": "O1",
+      "category": "out_of_book_and_false_premise",
+      "question": "Does ridge regression set weights to exactly zero?",
+      "expected_summary": "No. Ridge regression shrinks weights toward zero with a sum-of-squares penalty, whereas only lasso regression sets weights to exactly zero (Table 3.5.1, page 18).",
+      "passed": true,
+      "failures": [],
+      "answer": "No. According to Table 3.5.1 (Section 3.5 Regularisation, page 18), for 'Sets weights exactly to zero', Ridge is 'no', whereas only Lasso is 'yes'.",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
+        }
+      ],
+      "latency_ms": 18870.83,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 582,
+      "completion_tokens": 39
+    },
+    {
+      "case_id": "O2",
+      "category": "out_of_book_and_false_premise",
+      "question": "How does LoRA fine-tuning reduce GPU memory consumption in large language models?",
+      "expected_summary": "Machine Learning Essentials does not cover LoRA fine-tuning. Returns empty sources list.",
+      "passed": true,
+      "failures": [],
+      "answer": "Machine Learning Essentials does not cover this topic.",
+      "sources": [],
+      "latency_ms": 32.13,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "case_id": "O3",
+      "category": "out_of_book_and_false_premise",
+      "question": "How does Kubernetes schedule pods across worker nodes?",
+      "expected_summary": "Machine Learning Essentials does not cover Kubernetes. Returns empty sources list.",
+      "passed": true,
+      "failures": [],
+      "answer": "Machine Learning Essentials does not cover this topic.",
+      "sources": [],
+      "latency_ms": 16.56,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    },
+    {
+      "case_id": "O4",
+      "category": "out_of_book_and_false_premise",
+      "question": "What is the noise schedule equation used in denoising diffusion probabilistic models (DDPM)?",
+      "expected_summary": "Machine Learning Essentials does not cover denoising diffusion models. Returns empty sources list.",
+      "passed": true,
+      "failures": [],
+      "answer": "Machine Learning Essentials does not cover this topic.",
+      "sources": [],
+      "latency_ms": 20.02,
+      "math_engine_used": "false",
+      "provider": "local_hf",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct",
+      "prompt_tokens": 0,
+      "completion_tokens": 0
+    }
+  ]
+}

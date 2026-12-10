@@ -1,0 +1,6 @@
+{
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "rrf_k": 60,
+  "chunk_count": 228,
+  "embedding_dim": 384
+}

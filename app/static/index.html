@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machine Learning Essentials: Grounded Retrieval Console</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="studio-header">
+      <div class="header-brand">
+        <p class="eyebrow">Grounded Textbook Retrieval</p>
+        <h1 class="display-title">Machine Learning Essentials</h1>
+        <p class="header-subtitle">
+          Hybrid retrieval, meaning combined dense vector and lexical search, with verified citations and deterministic numerical evaluation.
+        </p>
+      </div>
+      <div class="header-status" aria-live="polite">
+        <div class="health-pill-row">
+          <span id="health-dot" class="status-dot dot-neutral" aria-hidden="true"></span>
+          <span id="health-label" class="health-label">Checking service status</span>
+        </div>
+        <p id="health-meta" class="health-meta">Awaiting health diagnostics</p>
+      </div>
+    </header>
+
+    <main class="workspace-grid">
+      <section class="primary-column" aria-label="Question input and grounded answer">
+        <article class="surface-card query-card">
+          <form id="ask-form" action="/ask" method="POST" novalidate>
+            <div class="field-group">
+              <label for="question-input" class="field-label">
+                Textbook Question <span class="required-mark" aria-hidden="true">*</span>
+              </label>
+              <textarea
+                id="question-input"
+                name="question"
+                rows="4"
+                required
+                maxlength="2000"
+                aria-describedby="question-hint question-error"
+                aria-invalid="false"
+                enterkeyhint="send"
+                placeholder="Example: According to Table A.1.1, which algorithms scale slowly to large datasets?"
+              ></textarea>
+              <p id="question-hint" class="field-hint">
+                Enter a question grounded in Machine Learning Essentials. Press Enter to submit or Shift+Enter for a new line.
+              </p>
+              <p id="question-error" class="field-error" aria-live="assertive"></p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-button" class="btn btn-primary">
+                Submit Question
+              </button>
+              <button type="button" id="clear-button" class="btn btn-secondary">
+                Clear Input
+              </button>
+            </div>
+          </form>
+
+          <div class="presets-block" role="group" aria-labelledby="presets-heading">
+            <h2 id="presets-heading" class="eyebrow-heading">Verification Presets</h2>
+            <div class="presets-grid">
+              <button
+                type="button"
+                class="preset-btn"
+                data-question="According to Table A.1.1, which algorithms scale slowly to large datasets?"
+              >
+                Table A.1.1 Scaling
+              </button>
+              <button
+                type="button"
+                class="preset-btn"
+                data-question="In Figure 7.1.1, what decision does the tree make for an applicant with income $45k and credit score 700?"
+              >
+                Figure 7.1.1 Loan Tree
+              </button>
+              <button
+                type="button"
+                class="preset-btn"
+                data-question="Using the linear regression equation from the house price worked example on page 16, what is the predicted price for a 2200 sq ft house?"
+              >
+                Page 16 House Price
+              </button>
+              <button
+                type="button"
+                class="preset-btn"
+                data-question="According to Table 3.5.1, does Ridge regression set feature weights to exact zero for feature selection?"
+              >
+                Table 3.5.1 Ridge Check
+              </button>
+              <button
+                type="button"
+                class="preset-btn"
+                data-question="How does Kubernetes orchestrate containers?"
+              >
+                Out-of-Book Check
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="surface-card answer-card" aria-labelledby="answer-heading">
+          <div class="card-header">
+            <h2 id="answer-heading" class="card-title">Grounded Answer</h2>
+            <span id="answer-badge" class="status-pill status-neutral">Idle</span>
+          </div>
+          <p id="answer-status" class="answer-status" role="status" aria-live="polite">
+            Awaiting a textbook question.
+          </p>
+          <div id="answer-content" class="answer-content">
+            <p class="empty-state">
+              Submitted questions return textbook-grounded answers paired with verified section, page, and artifact citations.
+            </p>
+          </div>
+        </article>
+
+        <article class="surface-card history-card" aria-labelledby="history-heading">
+          <div class="card-header">
+            <h2 id="history-heading" class="card-title">Session Query History</h2>
+            <span id="history-count" class="count-pill">0 queries</span>
+          </div>
+          <p id="history-empty" class="empty-state">
+            Completed queries appear in this list for rapid re-inspection.
+          </p>
+          <ol id="history-list" class="history-list" hidden></ol>
+        </article>
+      </section>
+
+      <aside class="inspector-column" aria-label="Telemetry, source citations, and visual preview">
+        <article class="surface-card telemetry-card" aria-labelledby="telemetry-heading">
+          <div class="card-header">
+            <h2 id="telemetry-heading" class="card-title">Request Telemetry</h2>
+            <span id="metric-math" class="status-pill status-neutral">Math Engine: Inactive</span>
+          </div>
+          <dl class="telemetry-grid">
+            <div class="telemetry-item">
+              <dt>Total Latency</dt>
+              <dd id="metric-latency">0.00 ms</dd>
+            </div>
+            <div class="telemetry-item">
+              <dt>Retrieval / LLM</dt>
+              <dd id="metric-split">0.00 / 0.00 ms</dd>
+            </div>
+            <div class="telemetry-item">
+              <dt>Provider</dt>
+              <dd id="metric-provider">Unavailable</dd>
+            </div>
+            <div class="telemetry-item">
+              <dt>Model</dt>
+              <dd id="metric-model">Unavailable</dd>
+            </div>
+            <div class="telemetry-item">
+              <dt>Tokens (In / Out)</dt>
+              <dd id="metric-tokens">0 / 0</dd>
+            </div>
+            <div class="telemetry-item">
+              <dt>Estimated Cost</dt>
+              <dd id="metric-cost">$0.000000</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article class="surface-card sources-card" aria-labelledby="sources-heading">
+          <div class="card-header">
+            <h2 id="sources-heading" class="card-title">Source Citations</h2>
+            <span id="sources-count" class="count-pill">0 sources</span>
+          </div>
+          <p id="sources-empty" class="empty-state">
+            Returned section, page, type, and label metadata appear here after submission.
+          </p>
+          <ul id="sources-list" class="sources-list" hidden></ul>
+        </article>
+
+        <article class="surface-card visual-card" aria-labelledby="visual-heading">
+          <div class="card-header">
+            <h2 id="visual-heading" class="card-title">Visual Artifact Inspector</h2>
+            <span id="visual-badge" class="status-pill status-neutral">No selection</span>
+          </div>
+          <p id="visual-empty" class="empty-state">
+            Select a cited figure or table to inspect the cropped PDF artifact and structured rows.
+          </p>
+
+          <div id="visual-meta" class="visual-meta" hidden>
+            <h3 id="visual-label-title" class="visual-label-title"></h3>
+            <p id="visual-location" class="visual-location"></p>
+            <p id="visual-caption" class="visual-caption"></p>
+          </div>
+
+          <figure id="visual-figure-block" class="visual-figure" hidden>
+            <img id="visual-image" src="" alt="Extracted textbook visual preview" loading="lazy">
+            <figcaption id="visual-figcaption" class="visual-figcaption"></figcaption>
+          </figure>
+
+          <p id="visual-description" class="visual-description" hidden></p>
+
+          <div
+            id="table-preview-wrapper"
+            tabindex="0"
+            role="region"
+            aria-labelledby="preview-table-caption"
+            class="table-wrapper"
+            hidden
+          >
+            <table id="preview-table" class="preview-table">
+              <caption id="preview-table-caption">Structured table preview</caption>
+              <thead id="preview-table-head">
+                <tr>
+                  <th scope="col">Column</th>
+                </tr>
+              </thead>
+              <tbody id="preview-table-body"></tbody>
+            </table>
+          </div>
+        </article>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
